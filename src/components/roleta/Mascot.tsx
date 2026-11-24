@@ -13,8 +13,8 @@ export function Mascot({ state }: { state: MascotState }) {
   const reducedMotion = useReducedMotion();
   return (
     <motion.div className="relative h-36 w-28 sm:h-44 sm:w-36" aria-label="Mascote Urek"
-      whileHover={reducedMotion ? undefined : { scale: 1.08, rotate: -5 }}
-      whileTap={reducedMotion ? undefined : { scale: 0.94, rotate: 5 }}
+      whileHover={reducedMotion ? {} : { scale: 1.08, rotate: -5 }}
+      whileTap={reducedMotion ? {} : { scale: 0.94, rotate: 5 }}
       transition={{ type: "spring", stiffness: 180, damping: 12 }}>
       <motion.img src={urekAsset.url} alt="Urek apontando, com cabelo verde e espadas" width={768} height={822}
         className="h-full w-full object-contain" animate={reducedMotion ? { x: 0, y: 0, rotate: 0, scale: 1 } : body[state]} />
