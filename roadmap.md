@@ -1,0 +1,4 @@
+- [x] Trocar os nomes da roleta para preto com contorno azul.
+- [x] Alterar o texto central da roleta para LAST WAR.
+- [x] Substituir o robô pelo Urek anexado, preservando as animações.
+- [x] Conferir a roleta e o personagem no computador e no celular.

@@ -98,6 +98,8 @@
   --accent-foreground: oklch(0.15 0.03 262);
   --accent-hot: oklch(0.65 0.21 32);
   --gold: oklch(0.85 0.16 85);
+  --wheel-label: oklch(0 0 0);
+  --wheel-label-outline: oklch(0.55 0.24 262);
   --destructive: oklch(0.62 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
   --border: oklch(0.32 0.06 262);

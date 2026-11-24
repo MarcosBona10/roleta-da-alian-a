@@ -82,7 +82,7 @@ export function Wheel({ names, spin, sound, onDone }: { names: string[]; spin: S
               <g key={`${name}-${i}`}>
                 <path d={slicePath(i, n, R)} fill={i % 2 === 0 ? "url(#gBlue)" : "url(#gOr)"} stroke="var(--background)" strokeWidth="1.5" />
                 <g transform={`rotate(${mid - 90})`}>
-                  <text x={R - 10} textAnchor="end" dy="4" fontSize={fs} fontWeight="700" fill="var(--primary-foreground)" fontFamily="var(--font-sans)">
+                  <text x={R - 10} textAnchor="end" dy="4" fontSize={fs} fontWeight="700" fill="var(--wheel-label)" stroke="var(--wheel-label-outline)" strokeWidth="0.7" paintOrder="stroke fill" strokeLinejoin="round" fontFamily="var(--font-sans)">
                     {name.length > 14 ? name.slice(0, 13) + "…" : name}
                   </text>
                 </g>
@@ -91,7 +91,7 @@ export function Wheel({ names, spin, sound, onDone }: { names: string[]; spin: S
           })
         )}
         <circle r="22" fill="var(--background)" stroke="url(#gOr)" strokeWidth="4" />
-        <text textAnchor="middle" dy="4" fontSize="10" fill="var(--accent)" fontFamily="var(--font-display)" fontWeight="900">R4/R5</text>
+        <text textAnchor="middle" dy="2.5" fontSize="6" fill="var(--accent)" fontFamily="var(--font-display)" fontWeight="900">LAST WAR</text>
       </motion.svg>
     </div>
   );
