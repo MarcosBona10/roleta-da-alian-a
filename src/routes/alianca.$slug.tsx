@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, History, Lock, LogOut, Plus, RotateCw, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
@@ -13,16 +13,11 @@ import { Mascot, type MascotState } from "@/components/roleta/Mascot";
 import { Wheel, type SpinRequest } from "@/components/roleta/Wheel";
 import { WinnerModal } from "@/components/roleta/WinnerModal";
 import { errMsg } from "@/lib/slug";
-
-async function fetchAlianca(slug: string) {
-  const { data, error } = await supabase.from("aliancas").select("*").eq("slug", slug).maybeSingle();
-  if (error) throw error;
-  return data;
-}
+import { accessRoom, deleteRoom, listRooms } from "@/lib/rooms";
 
 export const Route = createFileRoute("/alianca/$slug")({
   loader: async ({ params }) => {
-    const a = await fetchAlianca(params.slug);
+    const a = (await listRooms()).find((room) => room.slug === params.slug);
     if (!a) throw notFound();
     return { nome: a.nome };
   },
@@ -36,39 +31,80 @@ export const Route = createFileRoute("/alianca/$slug")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Sala,
+  component: RoomGate,
 });
 
 const fmtData = (d: string) => new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
 const fmtHora = (d: string) => new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
-function Sala() {
+function RoomGate() {
   const { slug } = Route.useParams();
+  const { nome } = Route.useLoaderData();
+  const [validatedPin, setValidatedPin] = useState<string | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const saved = sessionStorage.getItem(`pin:${slug}`);
+    setValidatedPin(null);
+    async function restore() {
+      try {
+        if (saved) { await accessRoom(slug, saved); if (active) setValidatedPin(saved); }
+      } catch { sessionStorage.removeItem(`pin:${slug}`); }
+      finally { if (active) setChecking(false); }
+    }
+    void restore();
+    return () => { active = false; };
+  }, [slug]);
+  async function unlock(e: FormEvent) {
+    e.preventDefault(); setBusy(true);
+    try {
+      await accessRoom(slug, value);
+      sessionStorage.setItem(`pin:${slug}`, value);
+      setValidatedPin(value); setValue("");
+    } catch { toast.error("PIN incorreto ou sala indisponível"); }
+    finally { setBusy(false); }
+  }
+  if (validatedPin) return <Sala key={slug} pin={validatedPin} onExit={() => {
+    sessionStorage.removeItem(`pin:${slug}`); setValidatedPin(null);
+  }} />;
+  return <div className="flex min-h-screen flex-col"><Header /><main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center px-4 py-8">
+    <Mascot state="idle" /><h1 className="mt-4 break-words text-center font-display text-xl font-bold">{nome}</h1>
+    {checking ? <p className="mt-6 text-muted-foreground">Validando acesso…</p> : <form onSubmit={unlock} className="mt-6 w-full space-y-4">
+      <label htmlFor="room-pin" className="flex items-center gap-2 font-semibold"><Lock className="size-4" /> PIN de segurança (R5/R4)</label>
+      <Input id="room-pin" type="password" required maxLength={32} autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} placeholder="PIN da sala" className="h-12" />
+      <Button type="submit" variant="hero" size="xl" className="w-full" disabled={busy}>{busy ? "Validando…" : "Entrar na sala"}</Button>
+    </form>}
+  </main><Footer /></div>;
+}
+
+function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
+  const { slug } = Route.useParams();
+  const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data: alianca } = useQuery({ queryKey: ["alianca", slug], queryFn: () => fetchAlianca(slug) });
-  const aid = alianca?.id;
-
-  const { data: participantes = [] } = useQuery({
-    queryKey: ["participantes", aid],
-    enabled: !!aid,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("participantes").select("id,nickname,created_at").eq("alianca_id", aid!).order("created_at").order("id");
-      if (error) throw error;
-      return data;
-    },
+  const roomKey = ["sala", slug, pin];
+  const { data: snapshot, error } = useQuery({
+    queryKey: roomKey, queryFn: () => accessRoom(slug, pin), refetchInterval: 2000, retry: false,
   });
-  const { data: historico = [] } = useQuery({
-    queryKey: ["historico", aid],
-    enabled: !!aid,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("historico").select("id,nickname,sorteado_em").eq("alianca_id", aid!).order("sorteado_em", { ascending: false }).limit(100);
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  const [pin, setPin] = useState<string | null>(null);
-  const [pinOpen, setPinOpen] = useState(false);
+  const alianca = snapshot?.alianca;
+  const participantes = snapshot?.participantes ?? [];
+  const historico = snapshot?.historico ?? [];
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  useEffect(() => { if (error) { toast.error("Sala indisponível. Valide o acesso novamente."); onExit(); } }, [error, onExit]);
+  async function apagar() {
+    setDeleting(true);
+    try {
+      await deleteRoom(slug, pin);
+      sessionStorage.removeItem(`pin:${slug}`);
+      qc.removeQueries({ queryKey: ["sala", slug] });
+      await qc.invalidateQueries({ queryKey: ["salas"] });
+      toast.success("Sala apagada");
+      await navigate({ to: "/" });
+    } catch (e) { toast.error(errMsg(e)); }
+    finally { setDeleting(false); }
+  }
   const [spin, setSpin] = useState<SpinRequest | null>(null);
   const [mascot, setMascot] = useState<MascotState>("idle");
   const [winner, setWinner] = useState<string | null>(null);
@@ -79,11 +115,6 @@ function Sala() {
   partsRef.current = participantes;
   const histRef = useRef(historico);
   histRef.current = historico;
-
-  useEffect(() => {
-    const p = sessionStorage.getItem(`pin:${slug}`);
-    if (p) setPin(p);
-  }, [slug]);
 
   // Start a spin whenever the room's spin_id changes (realtime), only if recent.
   useEffect(() => {
@@ -110,70 +141,49 @@ function Sala() {
     setFrozenHist(null);
   }, []);
 
-  useEffect(() => {
-    if (!aid) return;
-    const tag = Math.random().toString(36).slice(2);
-    const ch = supabase
-      .channel(`sala-${aid}-${tag}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "participantes", filter: `alianca_id=eq.${aid}` }, () => qc.invalidateQueries({ queryKey: ["participantes", aid] }))
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "historico", filter: `alianca_id=eq.${aid}` }, () => qc.invalidateQueries({ queryKey: ["historico", aid] }))
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "aliancas", filter: `id=eq.${aid}` }, (payload) => qc.setQueryData(["alianca", slug], payload.new))
-      .subscribe();
-    return () => { supabase.removeChannel(ch); };
-  }, [aid, qc, slug]);
-
   const [nick, setNick] = useState("");
   async function participar(e: FormEvent) {
     e.preventDefault();
     const n = nick.trim();
     if (n.length < 2) return void toast.error("Digite seu nickname (mín. 2 caracteres)");
     if (participantes.some((p) => p.nickname.toLowerCase() === n.toLowerCase())) return void toast.error("Esse nickname já está inscrito");
-    const { error } = pin
-      ? await supabase.rpc("admin_adicionar", { _slug: slug, _pin: pin, _nick: n })
-      : await supabase.rpc("participar", { _slug: slug, _nick: n });
+    const { error } = await supabase.rpc("admin_adicionar", { _slug: slug, _pin: pin, _nick: n });
     if (error) return void toast.error(errMsg(error));
     toast.success(`${n} inscrito!`);
     setNick("");
-    qc.invalidateQueries({ queryKey: ["participantes", aid] });
+    qc.invalidateQueries({ queryKey: roomKey });
   }
 
   async function adminCall(fn: "admin_girar" | "admin_limpar", msg?: string) {
     if (!pin) return;
     const { error } = await supabase.rpc(fn, { _slug: slug, _pin: pin });
     if (error) return void toast.error(errMsg(error));
+    void qc.invalidateQueries({ queryKey: roomKey });
     if (msg) toast.success(msg);
   }
   async function remover(id: string) {
     if (!pin) return;
     const { error } = await supabase.rpc("admin_remover", { _slug: slug, _pin: pin, _participante: id });
     if (error) toast.error(errMsg(error));
+    else void qc.invalidateQueries({ queryKey: roomKey });
   }
 
   const spinning = mascot === "spinning";
   const histShown = frozenHist ?? historico;
-  const link = typeof window !== "undefined" ? window.location.href : `/alianca/${slug}`;
+
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header
-        right={
-          pin ? (
-            <Button variant="neon" size="sm" onClick={() => { sessionStorage.removeItem(`pin:${slug}`); setPin(null); }}>
-              <LogOut /> Sair ADM
-            </Button>
-          ) : (
-            <Button variant="hero" size="sm" onClick={() => setPinOpen(true)}><Lock /> Painel R4/R5</Button>
-          )
-        }
-      />
+      <Header right={<Button variant="neon" size="sm" onClick={() => { qc.removeQueries({ queryKey: ["sala", slug] }); onExit(); }}><LogOut /> Sair da sala</Button>} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm uppercase tracking-widest text-muted-foreground">Sala da aliança</p>
             <h1 className="font-display text-2xl font-black uppercase text-gradient sm:text-4xl">{alianca?.nome ?? "…"}</h1>
           </div>
-          <div className="flex gap-2">
-            <Button variant="neon" size="sm" onClick={() => { navigator.clipboard.writeText(link); toast.success("Link copiado!"); }}><Copy /> Copiar link</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}><Trash2 /> Apagar Sala</Button>
+            <Button variant="neon" size="sm" onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success("Link copiado!"); }}><Copy /> Copiar link</Button>
             <Button variant="neon" size="icon" aria-label="Som" onClick={() => setSound((s) => !s)}>{sound ? <Volume2 /> : <VolumeX />}</Button>
           </div>
         </div>
@@ -219,7 +229,7 @@ function Sala() {
                     <span className={`size-2 rounded-full ${i % 2 ? "bg-accent" : "bg-primary"}`} />
                     <span className="truncate">{p.nickname}</span>
                     {pin && !spinning && (
-                      <button className="ml-auto text-muted-foreground hover:text-destructive" aria-label={`Remover ${p.nickname}`} onClick={() => remover(p.id)}><X className="size-4" /></button>
+                      <Button type="button" variant="ghost" size="icon" className="ml-auto size-7 text-muted-foreground hover:text-destructive" aria-label={`Remover ${p.nickname}`} onClick={() => remover(p.id)}><X className="size-4" /></Button>
                     )}
                   </li>
                 ))}
@@ -252,32 +262,14 @@ function Sala() {
       </main>
       <Footer />
 
-      <PinDialog open={pinOpen} onOpenChange={setPinOpen} slug={slug} onOk={(p) => { setPin(p); sessionStorage.setItem(`pin:${slug}`, p); }} />
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent><DialogHeader><DialogTitle>Apagar Sala?</DialogTitle></DialogHeader>
+          <p>A sala “{alianca?.nome}”, todos os inscritos e o histórico serão apagados permanentemente.</p>
+          <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" disabled={deleting} onClick={() => setDeleteOpen(false)}>Cancelar</Button>
+          <Button variant="destructive" disabled={deleting} onClick={apagar}><Trash2 />{deleting ? "Apagando…" : "Apagar definitivamente"}</Button></div>
+        </DialogContent>
+      </Dialog>
       <WinnerModal winner={winner} onClose={() => { setWinner(null); setMascot("idle"); setSpin(null); }} />
     </div>
-  );
-}
-
-function PinDialog({ open, onOpenChange, slug, onOk }: { open: boolean; onOpenChange: (o: boolean) => void; slug: string; onOk: (p: string) => void }) {
-  const [v, setV] = useState("");
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const { error } = await supabase.rpc("admin_verificar", { _slug: slug, _pin: v });
-    if (error) return void toast.error("PIN incorreto");
-    onOk(v);
-    setV("");
-    onOpenChange(false);
-    toast.success("Modo administrador ativado");
-  }
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-gradient">
-        <DialogHeader><DialogTitle className="font-display uppercase">Painel R4/R5</DialogTitle></DialogHeader>
-        <form onSubmit={submit} className="space-y-4">
-          <Input type="password" autoFocus value={v} onChange={(e) => setV(e.target.value)} placeholder="Senha/PIN da sala" className="h-12 text-base" />
-          <Button type="submit" variant="hero" size="xl" className="w-full">Liberar</Button>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }

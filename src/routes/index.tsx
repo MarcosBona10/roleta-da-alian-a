@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { DoorOpen, ShieldPlus } from "lucide-react";
+import { DoorOpen, Lock, ShieldPlus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,8 +11,12 @@ import { Header } from "@/components/roleta/Header";
 import { Footer } from "@/components/roleta/Credits";
 import { Mascot } from "@/components/roleta/Mascot";
 import { errMsg, extractSlug, slugify } from "@/lib/slug";
+import { accessRoom, listRooms } from "@/lib/rooms";
+
+const roomsQuery = queryOptions({ queryKey: ["salas"], queryFn: listRooms, refetchInterval: 5000 });
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(roomsQuery),
   head: () => ({
     meta: [
       { title: "Roleta da Aliança — Crie a sala da sua aliança" },
@@ -27,9 +32,12 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const navigate = useNavigate();
+  const { data: salas } = useSuspenseQuery(roomsQuery);
   const [nome, setNome] = useState("");
   const [pin, setPin] = useState("");
   const [code, setCode] = useState("");
+  const [entryPin, setEntryPin] = useState("");
+  const [entering, setEntering] = useState(false);
   const [busy, setBusy] = useState(false);
   const slug = slugify(nome);
 
@@ -50,9 +58,14 @@ function Home() {
     e.preventDefault();
     const s = extractSlug(code);
     if (!s) return void toast.error("Cole o link ou código da aliança");
-    const { data } = await supabase.from("aliancas").select("slug").eq("slug", s).maybeSingle();
-    if (!data) return void toast.error("Sala não encontrada");
-    navigate({ to: "/alianca/$slug", params: { slug: s } });
+    if (!salas.some((sala) => sala.slug === s)) return void toast.error("Sala não encontrada");
+    setEntering(true);
+    try {
+      await accessRoom(s, entryPin);
+      sessionStorage.setItem(`pin:${s}`, entryPin);
+      await navigate({ to: "/alianca/$slug", params: { slug: s } });
+    } catch { toast.error("PIN incorreto ou sala indisponível"); }
+    finally { setEntering(false); }
   }
 
   return (
@@ -84,8 +97,16 @@ function Home() {
             <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase"><DoorOpen className="text-primary" /> Entrar em uma Sala</h2>
             <label className="mt-4 block text-sm font-semibold text-muted-foreground">Código ou link da aliança</label>
             <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="amgd-2099" className="mt-1 h-12 text-base" />
-            <p className="mt-2 text-sm text-muted-foreground">Membros só precisam do link para participar e acompanhar o sorteio.</p>
-            <Button type="submit" variant="neon" size="xl" className="mt-auto w-full">Entrar</Button>
+             <label className="mt-4 block text-sm font-semibold text-muted-foreground" htmlFor="entry-pin">PIN de segurança (R5/R4)</label>
+             <Input id="entry-pin" type="password" autoComplete="off" value={entryPin} onChange={(e) => setEntryPin(e.target.value)} maxLength={32} required placeholder="PIN da sala" className="mt-1 h-12 text-base" />
+             <div className="mt-5 border-t border-border pt-4">
+               <h3 className="flex items-center justify-between gap-2 font-semibold">Salas disponíveis <span className="text-accent">{salas.length}</span></h3>
+               <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto">
+                 {salas.map((sala) => <li key={sala.slug}><Button type="button" variant={extractSlug(code) === sala.slug ? "neon" : "ghost"} className="h-auto min-h-10 w-full justify-start text-left" onClick={() => setCode(sala.slug)}><Lock className="shrink-0 size-4" /><span className="min-w-0 break-words whitespace-normal">{sala.nome}</span></Button></li>)}
+                 {salas.length === 0 && <li className="text-sm text-muted-foreground">Nenhuma sala disponível.</li>}
+               </ul>
+             </div>
+             <Button type="submit" variant="neon" size="xl" className="mt-5 w-full" disabled={entering}><Lock />{entering ? "Validando…" : "Entrar"}</Button>
           </form>
         </div>
       </main>

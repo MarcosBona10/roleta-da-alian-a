@@ -4,7 +4,7 @@ import urekAsset from "@/assets/urek-mascote.png.asset.json";
 export type MascotState = "idle" | "spinning" | "winner";
 
 const body = {
-  idle: { y: [0, -6, 0, -10, 0], rotate: [0, -4, 0, 4, 0], transition: { duration: 2.4, repeat: Infinity } },
+  idle: { y: [0, -5, 0, -3, 0], rotate: [0, -2, 0, 2, 0], scale: [1, 1.025, 1], transition: { duration: 3.8, repeat: Infinity, ease: "easeInOut" as const } },
   spinning: { x: [0, 10, 0], rotate: [-12, -18, -12], y: [0, 2, 0], transition: { duration: 0.35, repeat: Infinity } },
   winner: { y: [0, -40, 0, -30, 0], rotate: [0, 8, -8, 0], scale: [1, 1.1, 1], transition: { duration: 1, repeat: Infinity } },
 };
@@ -12,7 +12,10 @@ const body = {
 export function Mascot({ state }: { state: MascotState }) {
   const reducedMotion = useReducedMotion();
   return (
-    <div className="relative h-36 w-28 sm:h-44 sm:w-36" aria-label="Mascote Urek">
+    <motion.div className="relative h-36 w-28 sm:h-44 sm:w-36" aria-label="Mascote Urek"
+      whileHover={reducedMotion ? undefined : { scale: 1.08, rotate: -5 }}
+      whileTap={reducedMotion ? undefined : { scale: 0.94, rotate: 5 }}
+      transition={{ type: "spring", stiffness: 180, damping: 12 }}>
       <motion.img src={urekAsset.url} alt="Urek apontando, com cabelo verde e espadas" width={768} height={822}
         className="h-full w-full object-contain" animate={reducedMotion ? { x: 0, y: 0, rotate: 0, scale: 1 } : body[state]} />
       <AnimatePresence>
@@ -26,11 +29,11 @@ export function Mascot({ state }: { state: MascotState }) {
             </motion.span>
           ))}
       </AnimatePresence>
-      {state === "spinning" && (
+      {state === "spinning" && !reducedMotion && (
         <motion.div className="absolute -right-2 top-1/2 font-display text-xs font-bold text-accent" animate={{ opacity: [0, 1, 0], x: [0, 8] }} transition={{ duration: 0.5, repeat: Infinity }}>
           VAI!
         </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }

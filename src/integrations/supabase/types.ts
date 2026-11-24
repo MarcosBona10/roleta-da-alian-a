@@ -137,8 +137,13 @@ export type Database = {
     }
     Functions: {
       _check_pin: { Args: { _pin: string; _slug: string }; Returns: string }
+      acessar_sala: { Args: { _pin: string; _slug: string }; Returns: Json }
       admin_adicionar: {
         Args: { _nick: string; _pin: string; _slug: string }
+        Returns: undefined
+      }
+      admin_apagar: {
+        Args: { _pin: string; _slug: string }
         Returns: undefined
       }
       admin_girar: { Args: { _pin: string; _slug: string }; Returns: string }
@@ -157,6 +162,13 @@ export type Database = {
       criar_alianca: {
         Args: { _nome: string; _pin: string; _slug: string }
         Returns: string
+      }
+      listar_salas: {
+        Args: never
+        Returns: {
+          nome: string
+          slug: string
+        }[]
       }
       participar: { Args: { _nick: string; _slug: string }; Returns: undefined }
     }

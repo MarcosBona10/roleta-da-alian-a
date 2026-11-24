@@ -2,3 +2,7 @@
 - [x] Alterar o texto central da roleta para LAST WAR.
 - [x] Substituir o robô pelo Urek anexado, preservando as animações.
 - [x] Conferir a roleta e o personagem no computador e no celular.
+- [ ] Ampliar animações fluidas e interações do Urek.
+- [ ] Listar e contar salas disponíveis, exigindo PIN para acessar dados da sala.
+- [ ] Apagar sala somente após validação de PIN dentro dela.
+- [ ] Testar acesso, exclusão e telas no computador e celular.

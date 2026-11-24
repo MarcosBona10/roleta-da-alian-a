@@ -8,6 +8,13 @@
       "when": 1795470202452,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795486203671,
+      "tag": "0001_pin_protected_rooms",
+      "breakpoints": true
     }
   ]
 }
