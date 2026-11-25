@@ -1,9 +1,10 @@
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, History, Lock, LogOut, Plus, RotateCw, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
+import { Copy, History, KeyRound, Lock, LockOpen, LogOut, Plus, RotateCw, Shield, ShieldOff, Star, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -13,11 +14,11 @@ import { Mascot, type MascotState } from "@/components/roleta/Mascot";
 import { Wheel, type SpinRequest } from "@/components/roleta/Wheel";
 import { WinnerModal } from "@/components/roleta/WinnerModal";
 import { errMsg } from "@/lib/slug";
-import { accessRoom, deleteRoom, listRooms } from "@/lib/rooms";
+import { accessRoom, changeAdminPin, deleteRoom, isAdminPin, joinRoom, MAX_PARTICIPANTES, roomInfo, setRegistrations, setVip, verifyAdmin } from "@/lib/rooms";
 
 export const Route = createFileRoute("/alianca/$slug")({
   loader: async ({ params }) => {
-    const a = (await listRooms()).find((room) => room.slug === params.slug);
+    const a = await roomInfo(params.slug);
     if (!a) throw notFound();
     return { nome: a.nome };
   },
@@ -46,12 +47,12 @@ function RoomGate() {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let active = true;
-    const saved = sessionStorage.getItem(`pin:${slug}`);
+    const saved = sessionStorage.getItem(`sala:${slug}`);
     setValidatedPin(null);
     async function restore() {
       try {
         if (saved) { await accessRoom(slug, saved); if (active) setValidatedPin(saved); }
-      } catch { sessionStorage.removeItem(`pin:${slug}`); }
+      } catch { sessionStorage.removeItem(`sala:${slug}`); }
       finally { if (active) setChecking(false); }
     }
     void restore();
@@ -61,19 +62,20 @@ function RoomGate() {
     e.preventDefault(); setBusy(true);
     try {
       await accessRoom(slug, value);
-      sessionStorage.setItem(`pin:${slug}`, value);
+      sessionStorage.setItem(`sala:${slug}`, value);
       setValidatedPin(value); setValue("");
-    } catch { toast.error("PIN incorreto ou sala indisponível"); }
+    } catch { toast.error("Senha da sala incorreta"); }
     finally { setBusy(false); }
   }
   if (validatedPin) return <Sala key={slug} pin={validatedPin} onExit={() => {
-    sessionStorage.removeItem(`pin:${slug}`); setValidatedPin(null);
+    sessionStorage.removeItem(`sala:${slug}`); sessionStorage.removeItem(`admin:${slug}`); setValidatedPin(null);
   }} />;
   return <div className="flex min-h-screen flex-col"><Header /><main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center px-4 py-8">
     <Mascot state="idle" /><h1 className="mt-4 break-words text-center font-display text-xl font-bold">{nome}</h1>
     {checking ? <p className="mt-6 text-muted-foreground">Validando acesso…</p> : <form onSubmit={unlock} className="mt-6 w-full space-y-4">
-      <label htmlFor="room-pin" className="flex items-center gap-2 font-semibold"><Lock className="size-4" /> PIN de segurança (R5/R4)</label>
-      <Input id="room-pin" type="password" required maxLength={32} autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} placeholder="PIN da sala" className="h-12" />
+      <label htmlFor="room-pin" className="flex items-center gap-2 font-semibold"><Lock className="size-4" /> Senha da Sala</label>
+      <Input id="room-pin" type="password" required maxLength={32} autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} placeholder="6 caracteres" className="h-12" />
+      <p className="text-sm text-muted-foreground">Peça a senha da sala ao R4/R5 da sua aliança.</p>
       <Button type="submit" variant="hero" size="xl" className="w-full" disabled={busy}>{busy ? "Validando…" : "Entrar na sala"}</Button>
     </form>}
   </main><Footer /></div>;
@@ -92,12 +94,53 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
   const historico = snapshot?.historico ?? [];
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [adminPin, setAdminPin] = useState<string | null>(null);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [adminInput, setAdminInput] = useState("");
+  const [mestra, setMestra] = useState("");
+  const [novoPin, setNovoPin] = useState("");
+  const [vipDraft, setVipDraft] = useState<Record<string, string>>({});
+  const abertas = alianca?.inscricoes_abertas ?? true;
+  useEffect(() => {
+    const saved = sessionStorage.getItem(`admin:${slug}`);
+    if (saved) verifyAdmin(slug, saved).then(() => setAdminPin(saved)).catch(() => sessionStorage.removeItem(`admin:${slug}`));
+  }, [slug]);
+  async function entrarAdmin(e: FormEvent) {
+    e.preventDefault();
+    if (!isAdminPin(adminInput)) return void toast.error("O PIN R4/R5 tem 6 números");
+    try {
+      await verifyAdmin(slug, adminInput);
+      sessionStorage.setItem(`admin:${slug}`, adminInput);
+      setAdminPin(adminInput); setAdminInput(""); setAdminOpen(false);
+      toast.success("Modo R5/R4 liberado");
+    } catch { toast.error("PIN R4/R5 incorreto"); }
+  }
+  function sairAdmin() { sessionStorage.removeItem(`admin:${slug}`); setAdminPin(null); }
+  async function trocarPin(e: FormEvent) {
+    e.preventDefault();
+    if (!isAdminPin(novoPin)) return void toast.error("O novo PIN deve ter exatamente 6 números");
+    try {
+      await changeAdminPin(slug, mestra, novoPin);
+      sessionStorage.setItem(`admin:${slug}`, novoPin); setAdminPin(novoPin);
+      setNovoPin(""); toast.success("PIN R4/R5 alterado. Informe o novo PIN aos R4.");
+    } catch (err) { toast.error(errMsg(err)); }
+  }
+  async function toggleInscricoes(v: boolean) {
+    if (!adminPin) return;
+    try { await setRegistrations(slug, adminPin, v); void qc.invalidateQueries({ queryKey: roomKey }); toast.success(v ? "Inscrições abertas" : "Inscrições fechadas"); }
+    catch (err) { toast.error(errMsg(err)); }
+  }
+  async function salvarVip(id: string) {
+    if (!adminPin) return;
+    try { await setVip(slug, adminPin, id, vipDraft[id] ?? ""); void qc.invalidateQueries({ queryKey: roomKey }); toast.success("Convidado VIP registrado"); }
+    catch (err) { toast.error(errMsg(err)); }
+  }
   useEffect(() => { if (error) { toast.error("Sala indisponível. Valide o acesso novamente."); onExit(); } }, [error, onExit]);
   async function apagar() {
     setDeleting(true);
     try {
-      await deleteRoom(slug, pin);
-      sessionStorage.removeItem(`pin:${slug}`);
+      await deleteRoom(slug, mestra);
+      sessionStorage.removeItem(`sala:${slug}`); sessionStorage.removeItem(`admin:${slug}`);
       qc.removeQueries({ queryKey: ["sala", slug] });
       await qc.invalidateQueries({ queryKey: ["salas"] });
       toast.success("Sala apagada");
@@ -147,23 +190,31 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
     const n = nick.trim();
     if (n.length < 2) return void toast.error("Digite seu nickname (mín. 2 caracteres)");
     if (participantes.some((p) => p.nickname.toLowerCase() === n.toLowerCase())) return void toast.error("Esse nickname já está inscrito");
-    const { error } = await supabase.rpc("admin_adicionar", { _slug: slug, _pin: pin, _nick: n });
-    if (error) return void toast.error(errMsg(error));
+    if (participantes.length >= MAX_PARTICIPANTES) return void toast.error("A roleta está cheia (máximo 100 nicknames)");
+    if (!adminPin && !abertas) return void toast.error("As inscrições estão fechadas");
+    try {
+      if (adminPin) {
+        const { error } = await supabase.rpc("admin_adicionar", { _slug: slug, _pin: adminPin, _nick: n });
+        if (error) throw error;
+      } else await joinRoom(slug, pin, n);
+    } catch (err) { return void toast.error(errMsg(err)); }
     toast.success(`${n} inscrito!`);
     setNick("");
     qc.invalidateQueries({ queryKey: roomKey });
   }
 
   async function adminCall(fn: "admin_girar" | "admin_limpar", msg?: string) {
-    if (!pin) return;
-    const { error } = await supabase.rpc(fn, { _slug: slug, _pin: pin });
+    if (!adminPin) return;
+    if (fn === "admin_girar" && historico[0] && new Date(historico[0].sorteado_em).toDateString() === new Date().toDateString()
+      && !confirm(`${historico[0].nickname} já é o condutor de hoje. Sortear outro condutor (somente se ele não ficou online)?`)) return;
+    const { error } = await supabase.rpc(fn, { _slug: slug, _pin: adminPin });
     if (error) return void toast.error(errMsg(error));
     void qc.invalidateQueries({ queryKey: roomKey });
     if (msg) toast.success(msg);
   }
   async function remover(id: string) {
-    if (!pin) return;
-    const { error } = await supabase.rpc("admin_remover", { _slug: slug, _pin: pin, _participante: id });
+    if (!adminPin) return;
+    const { error } = await supabase.rpc("admin_remover", { _slug: slug, _pin: adminPin, _participante: id });
     if (error) toast.error(errMsg(error));
     else void qc.invalidateQueries({ queryKey: roomKey });
   }
@@ -182,7 +233,9 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
             <h1 className="font-display text-2xl font-black uppercase text-gradient sm:text-4xl">{alianca?.nome ?? "…"}</h1>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}><Trash2 /> Apagar Sala</Button>
+            {adminPin
+              ? <Button variant="hero" size="sm" onClick={sairAdmin}><ShieldOff /> Sair do modo R5/R4</Button>
+              : <Button variant="hero" size="sm" onClick={() => setAdminOpen(true)}><Shield /> R5/R4</Button>}
             <Button variant="neon" size="sm" onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success("Link copiado!"); }}><Copy /> Copiar link</Button>
             <Button variant="neon" size="icon" aria-label="Som" onClick={() => setSound((s) => !s)}>{sound ? <Volume2 /> : <VolumeX />}</Button>
           </div>
@@ -197,8 +250,8 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
               </div>
             </div>
             <div className="mt-2 flex justify-center sm:hidden"><Mascot state={mascot} /></div>
-            {pin && (
-              <div className="mt-4 flex flex-wrap justify-center gap-3">
+            {adminPin && (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                 <Button variant="hero" size="xl" disabled={spinning || participantes.length < 2} onClick={() => adminCall("admin_girar")}>
                   <RotateCw className={spinning ? "animate-spin" : ""} /> Girar roleta
                 </Button>
@@ -206,29 +259,35 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
                   onClick={() => { if (confirm("Limpar a lista atual? O histórico será mantido.")) adminCall("admin_limpar", "Lista limpa"); }}>
                   <Trash2 /> Limpar lista
                 </Button>
+                <label className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 font-semibold">
+                  <Switch checked={abertas} onCheckedChange={toggleInscricoes} disabled={spinning} />
+                  {abertas ? <><LockOpen className="size-4 text-primary" /> Inscrições abertas</> : <><Lock className="size-4 text-accent" /> Inscrições fechadas</>}
+                </label>
               </div>
             )}
-            {!pin && <p className="mt-4 text-center text-sm text-muted-foreground">Somente R4/R5 podem girar. Todos assistem ao vivo.</p>}
+            {!adminPin && <p className="mt-4 text-center text-sm text-muted-foreground">Somente R4/R5 podem girar. Todos assistem ao vivo.</p>}
           </section>
 
           <aside className="flex flex-col gap-6">
             <form onSubmit={participar} className="border-gradient rounded-2xl p-5 shadow-glow-orange">
-              <label className="font-display text-sm font-bold uppercase">{pin ? "Adicionar nickname" : "Nickname no Jogo"}</label>
+              <label className="font-display text-sm font-bold uppercase">{adminPin ? "Adicionar nickname" : "Nickname no Jogo"}</label>
+              {!abertas && <p className="mt-2 flex items-center gap-1 text-sm text-accent"><Lock className="size-4" /> Inscrições fechadas{adminPin ? " para membros" : ""}</p>}
+              {participantes.length >= MAX_PARTICIPANTES && <p className="mt-2 text-sm text-accent">Roleta cheia: {MAX_PARTICIPANTES} nicknames.</p>}
               <div className="mt-3 flex gap-2">
-                <Input value={nick} onChange={(e) => setNick(e.target.value)} maxLength={24} placeholder="Seu nick" className="h-12 text-base" />
-                <Button type="submit" variant="hero" className="h-12">{pin ? <Plus /> : "Participar"}</Button>
+                <Input value={nick} onChange={(e) => setNick(e.target.value)} maxLength={24} placeholder="Seu nick" disabled={!adminPin && !abertas} className="h-12 text-base" />
+                <Button type="submit" variant="hero" className="h-12" disabled={(!adminPin && !abertas) || participantes.length >= MAX_PARTICIPANTES}>{adminPin ? <Plus /> : "Participar"}</Button>
               </div>
             </form>
 
             <div className="rounded-2xl border border-border bg-card/70 p-5">
-              <h2 className="flex items-center gap-2 font-display text-sm font-bold uppercase"><Users className="size-4 text-primary" /> Inscritos <span className="ml-auto rounded-full bg-primary/20 px-2 text-primary">{participantes.length}</span></h2>
+              <h2 className="flex items-center gap-2 font-display text-sm font-bold uppercase"><Users className="size-4 text-primary" /> Inscritos <span className="ml-auto rounded-full bg-primary/20 px-2 text-primary">{participantes.length}/{MAX_PARTICIPANTES}</span></h2>
               <ul className="mt-3 max-h-72 space-y-1 overflow-y-auto pr-1">
                 {participantes.length === 0 && <li className="text-sm text-muted-foreground">Ninguém inscrito ainda.</li>}
                 {participantes.map((p, i) => (
                   <li key={p.id} className="flex items-center gap-2 rounded-lg bg-muted/60 px-3 py-1.5 text-base font-semibold">
                     <span className={`size-2 rounded-full ${i % 2 ? "bg-accent" : "bg-primary"}`} />
                     <span className="truncate">{p.nickname}</span>
-                    {pin && !spinning && (
+                    {adminPin && !spinning && (
                       <Button type="button" variant="ghost" size="icon" className="ml-auto size-7 text-muted-foreground hover:text-destructive" aria-label={`Remover ${p.nickname}`} onClick={() => remover(p.id)}><X className="size-4" /></Button>
                     )}
                   </li>
@@ -245,11 +304,17 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
           ) : (
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="text-sm uppercase text-muted-foreground"><tr><th className="py-2">Condutor</th><th>Data</th><th>Hora</th></tr></thead>
+                <thead className="text-sm uppercase text-muted-foreground"><tr><th className="py-2">Condutor</th><th>Convidado VIP</th><th>Data</th><th>Hora</th></tr></thead>
                 <tbody>
                   {histShown.map((h, i) => (
                     <tr key={h.id} className="border-t border-border/60">
                       <td className={`py-2 font-bold ${i === 0 ? "text-accent" : ""}`}>{i === 0 && "👑 "}{h.nickname}</td>
+                      <td className="py-2">{adminPin ? (
+                        <form className="flex min-w-44 gap-1" onSubmit={(e) => { e.preventDefault(); void salvarVip(h.id); }}>
+                          <Input value={vipDraft[h.id] ?? h.vip ?? ""} onChange={(e) => setVipDraft((d) => ({ ...d, [h.id]: e.target.value }))} maxLength={24} placeholder="Nick do VIP" className="h-9" />
+                          <Button type="submit" size="icon" variant="neon" className="size-9 shrink-0" aria-label="Salvar VIP"><Star className="size-4" /></Button>
+                        </form>
+                      ) : h.vip ? <span className="font-semibold text-primary">⭐ {h.vip}</span> : <span className="text-muted-foreground">—</span>}</td>
                       <td>{fmtData(h.sorteado_em)}</td>
                       <td>{fmtHora(h.sorteado_em)}</td>
                     </tr>
@@ -259,8 +324,29 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
             </div>
           )}
         </section>
+        {adminPin && (
+          <section className="mt-8 rounded-2xl border border-destructive/40 bg-card/70 p-5">
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase"><KeyRound className="text-accent" /> Área exclusiva R5</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Exige a Chave Mestra R5 definida na criação da sala.</p>
+            <form onSubmit={trocarPin} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+              <Input type="password" value={mestra} onChange={(e) => setMestra(e.target.value)} maxLength={32} autoComplete="off" placeholder="Chave Mestra R5" className="h-11" />
+              <Input type="password" inputMode="numeric" value={novoPin} onChange={(e) => setNovoPin(e.target.value.replace(/\D/g, ""))} maxLength={6} autoComplete="new-password" placeholder="Novo PIN R4/R5 (6 números)" className="h-11" />
+              <Button type="submit" variant="neon" className="h-11">Alterar PIN</Button>
+            </form>
+            <Button variant="destructive" className="mt-4" disabled={!mestra} onClick={() => setDeleteOpen(true)}><Trash2 /> Apagar Sala</Button>
+          </section>
+        )}
       </main>
       <Footer />
+
+      <Dialog open={adminOpen} onOpenChange={setAdminOpen}>
+        <DialogContent><DialogHeader><DialogTitle>Painel R5/R4</DialogTitle></DialogHeader>
+          <form onSubmit={entrarAdmin} className="space-y-4">
+            <Input type="password" inputMode="numeric" autoFocus value={adminInput} onChange={(e) => setAdminInput(e.target.value.replace(/\D/g, ""))} maxLength={6} autoComplete="off" placeholder="PIN de 6 números" className="h-12 text-base" />
+            <Button type="submit" variant="hero" className="w-full"><Shield /> Liberar modo administrador</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent><DialogHeader><DialogTitle>Apagar Sala?</DialogTitle></DialogHeader>

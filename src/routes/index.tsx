@@ -1,22 +1,17 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { DoorOpen, Lock, ShieldPlus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Header } from "@/components/roleta/Header";
 import { Footer } from "@/components/roleta/Credits";
 import { Mascot } from "@/components/roleta/Mascot";
 import { errMsg, extractSlug, slugify } from "@/lib/slug";
-import { accessRoom, listRooms } from "@/lib/rooms";
-
-const roomsQuery = queryOptions({ queryKey: ["salas"], queryFn: listRooms, refetchInterval: 5000 });
+import { accessRoom, createRoom, isAdminPin, isMasterKey, isRoomPassword } from "@/lib/rooms";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(roomsQuery),
   head: () => ({
     meta: [
       { title: "Roleta da Aliança — Crie a sala da sua aliança" },
@@ -32,11 +27,12 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const navigate = useNavigate();
-  const { data: salas } = useSuspenseQuery(roomsQuery);
   const [nome, setNome] = useState("");
+  const [senha, setSenha] = useState("");
   const [pin, setPin] = useState("");
+  const [mestra, setMestra] = useState("");
   const [code, setCode] = useState("");
-  const [entryPin, setEntryPin] = useState("");
+  const [entrySenha, setEntrySenha] = useState("");
   const [entering, setEntering] = useState(false);
   const [busy, setBusy] = useState(false);
   const slug = slugify(nome);
@@ -44,30 +40,34 @@ function Home() {
   async function criar(e: FormEvent) {
     e.preventDefault();
     if (slug.length < 2) return void toast.error("Informe o nome/tag da aliança");
-    if (pin.length < 4) return void toast.error("O PIN precisa ter ao menos 4 caracteres");
+    if (!isRoomPassword(senha)) return void toast.error("A senha da sala deve ter exatamente 6 caracteres, sem espaços");
+    if (!isAdminPin(pin)) return void toast.error("O PIN R4/R5 deve ter exatamente 6 números");
+    if (!isMasterKey(mestra)) return void toast.error("A chave mestra R5 deve ter 6 a 32 caracteres, sem espaços");
     setBusy(true);
-    const { error } = await supabase.rpc("criar_alianca", { _nome: nome.trim(), _slug: slug, _pin: pin });
-    setBusy(false);
-    if (error) return void toast.error(errMsg(error));
-    sessionStorage.setItem(`pin:${slug}`, pin);
-    toast.success("Sala criada! Compartilhe o link com seus membros.");
-    navigate({ to: "/alianca/$slug", params: { slug } });
+    try {
+      await createRoom(nome.trim(), slug, senha, pin, mestra);
+      sessionStorage.setItem(`sala:${slug}`, senha);
+      sessionStorage.setItem(`admin:${slug}`, pin);
+      toast.success("Sala criada! Compartilhe o link e a senha da sala com seus membros.");
+      navigate({ to: "/alianca/$slug", params: { slug } });
+    } catch (err) { toast.error(errMsg(err)); }
+    finally { setBusy(false); }
   }
 
   async function entrar(e: FormEvent) {
     e.preventDefault();
     const s = extractSlug(code);
     if (!s) return void toast.error("Cole o link ou código da aliança");
-    if (!salas.some((sala) => sala.slug === s)) return void toast.error("Sala não encontrada");
     setEntering(true);
     try {
-      await accessRoom(s, entryPin);
-      sessionStorage.setItem(`pin:${s}`, entryPin);
+      await accessRoom(s, entrySenha);
+      sessionStorage.setItem(`sala:${s}`, entrySenha);
       await navigate({ to: "/alianca/$slug", params: { slug: s } });
-    } catch { toast.error("PIN incorreto ou sala indisponível"); }
+    } catch { toast.error("Sala não encontrada ou senha incorreta"); }
     finally { setEntering(false); }
   }
 
+  const label = "mt-4 block text-sm font-semibold text-muted-foreground";
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -78,35 +78,34 @@ function Home() {
             Sorteios <span className="text-gradient text-glow">justos</span> para sua aliança
           </motion.h1>
           <p className="mt-3 max-w-xl text-lg text-muted-foreground">
-            Crie a sala da aliança, compartilhe o link e gire a roleta ao vivo — todos veem tudo, em tempo real.
+            Crie a sala privada da aliança, compartilhe o link e a senha com seus membros e gire a roleta ao vivo.
           </p>
         </section>
 
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <form onSubmit={criar} className="border-gradient rounded-2xl p-6 shadow-glow-blue">
             <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase"><ShieldPlus className="text-accent" /> Criar Sala da Aliança</h2>
-            <label className="mt-4 block text-sm font-semibold text-muted-foreground">Nome/Tag da Aliança</label>
+            <label className={label}>Nome/Tag da Aliança</label>
             <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="AmGD #2099" maxLength={40} className="mt-1 h-12 text-base" />
             {slug && <p className="mt-1 text-xs text-muted-foreground">Link: /alianca/<span className="text-accent">{slug}</span></p>}
-            <label className="mt-4 block text-sm font-semibold text-muted-foreground">Senha/PIN de Administrador (R4/R5)</label>
-            <Input type="password" value={pin} onChange={(e) => setPin(e.target.value)} placeholder="Mínimo 4 caracteres" maxLength={32} className="mt-1 h-12 text-base" />
-            <Button type="submit" variant="hero" size="xl" className="mt-6 w-full" disabled={busy}>Criar sala</Button>
+            <label className={label}>Senha da Sala (membros) — 6 caracteres, sem espaço</label>
+            <Input value={senha} onChange={(e) => setSenha(e.target.value.replace(/\s/g, ""))} maxLength={6} autoComplete="off" placeholder="Ex: Amg209" className="mt-1 h-12 text-base" />
+            <label className={label}>PIN R4/R5 — 6 números</label>
+            <Input type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} maxLength={6} autoComplete="new-password" placeholder="••••••" className="mt-1 h-12 text-base" />
+            <label className={label}>Chave Mestra R5 — troca o PIN e apaga a sala</label>
+            <Input type="password" value={mestra} onChange={(e) => setMestra(e.target.value.replace(/\s/g, ""))} maxLength={32} autoComplete="new-password" placeholder="Mínimo 6 caracteres" className="mt-1 h-12 text-base" />
+            <p className="mt-2 text-xs text-muted-foreground">Guarde as três credenciais. A chave mestra é só do R5 e não pode ser recuperada.</p>
+            <Button type="submit" variant="hero" size="xl" className="mt-6 w-full" disabled={busy}>{busy ? "Criando…" : "Criar sala"}</Button>
           </form>
 
           <form onSubmit={entrar} className="border-gradient flex flex-col rounded-2xl p-6 shadow-glow-orange">
             <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase"><DoorOpen className="text-primary" /> Entrar em uma Sala</h2>
-            <label className="mt-4 block text-sm font-semibold text-muted-foreground">Código ou link da aliança</label>
+            <p className="mt-2 text-sm text-muted-foreground">As salas são privadas e não aparecem em nenhuma lista. Peça o link e a senha ao R4/R5 da sua aliança.</p>
+            <label className={label}>Código ou link da aliança</label>
             <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="amgd-2099" className="mt-1 h-12 text-base" />
-             <label className="mt-4 block text-sm font-semibold text-muted-foreground" htmlFor="entry-pin">PIN de segurança (R5/R4)</label>
-             <Input id="entry-pin" type="password" autoComplete="off" value={entryPin} onChange={(e) => setEntryPin(e.target.value)} maxLength={32} required placeholder="PIN da sala" className="mt-1 h-12 text-base" />
-             <div className="mt-5 border-t border-border pt-4">
-               <h3 className="flex items-center justify-between gap-2 font-semibold">Salas disponíveis <span className="text-accent">{salas.length}</span></h3>
-               <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto">
-                 {salas.map((sala) => <li key={sala.slug}><Button type="button" variant={extractSlug(code) === sala.slug ? "neon" : "ghost"} className="h-auto min-h-10 w-full justify-start text-left" onClick={() => setCode(sala.slug)}><Lock className="shrink-0 size-4" /><span className="min-w-0 break-words whitespace-normal">{sala.nome}</span></Button></li>)}
-                 {salas.length === 0 && <li className="text-sm text-muted-foreground">Nenhuma sala disponível.</li>}
-               </ul>
-             </div>
-             <Button type="submit" variant="neon" size="xl" className="mt-5 w-full" disabled={entering}><Lock />{entering ? "Validando…" : "Entrar"}</Button>
+            <label className={label} htmlFor="entry-pin">Senha da Sala</label>
+            <Input id="entry-pin" type="password" autoComplete="off" value={entrySenha} onChange={(e) => setEntrySenha(e.target.value)} maxLength={32} required placeholder="6 caracteres" className="mt-1 h-12 text-base" />
+            <Button type="submit" variant="neon" size="xl" className="mt-auto w-full translate-y-0 md:mt-6" disabled={entering}><Lock />{entering ? "Validando…" : "Entrar"}</Button>
           </form>
         </div>
       </main>

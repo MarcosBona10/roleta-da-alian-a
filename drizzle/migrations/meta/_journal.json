@@ -15,6 +15,13 @@
       "when": 1795486203671,
       "tag": "0001_pin_protected_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795625001653,
+      "tag": "0002_room_password_admin_pin_master",
+      "breakpoints": true
     }
   ]
 }

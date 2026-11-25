@@ -1,29 +1,50 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 
+export const MAX_PARTICIPANTES = 100;
+
 const snapshotSchema = z.object({
   alianca: z.object({
     id: z.string(), nome: z.string(), slug: z.string(),
     spin_id: z.string().nullable(), spin_at: z.string().nullable(),
     spin_count: z.number().nullable(), spin_index: z.number().nullable(), spin_winner: z.string().nullable(),
+    inscricoes_abertas: z.boolean(),
   }),
   participantes: z.array(z.object({ id: z.string(), nickname: z.string(), created_at: z.string() })),
-  historico: z.array(z.object({ id: z.string(), nickname: z.string(), sorteado_em: z.string() })),
+  historico: z.array(z.object({ id: z.string(), nickname: z.string(), sorteado_em: z.string(), vip: z.string().nullable() })),
 });
+export type RoomSnapshot = z.infer<typeof snapshotSchema>;
 
-export async function listRooms() {
-  const { data, error } = await supabase.rpc("listar_salas");
+/** Room password: exactly 6 non-space characters. */
+export const isRoomPassword = (v: string) => /^\S{6}$/.test(v);
+/** R4/R5 admin PIN: exactly 6 digits. */
+export const isAdminPin = (v: string) => /^[0-9]{6}$/.test(v);
+/** R5 master key: 6–32 non-space characters. */
+export const isMasterKey = (v: string) => /^\S{6,32}$/.test(v);
+
+async function call<T = unknown>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data, error } = await (supabase.rpc as any)(fn, args);
   if (error) throw error;
-  return data ?? [];
+  return data as T;
 }
 
-export async function accessRoom(slug: string, pin: string) {
-  const { data, error } = await supabase.rpc("acessar_sala", { _slug: slug, _pin: pin });
-  if (error) throw error;
-  return snapshotSchema.parse(data);
+export async function roomInfo(slug: string) {
+  const rows = await call<{ nome: string }[]>("sala_info", { _slug: slug });
+  return rows?.[0] ?? null;
 }
-
-export async function deleteRoom(slug: string, pin: string) {
-  const { error } = await supabase.rpc("admin_apagar", { _slug: slug, _pin: pin });
-  if (error) throw error;
+export const createRoom = (nome: string, slug: string, senha: string, pin: string, mestra: string) =>
+  call<string>("criar_sala", { _nome: nome, _slug: slug, _senha: senha, _pin: pin, _mestra: mestra });
+export async function accessRoom(slug: string, senha: string) {
+  return snapshotSchema.parse(await call("acessar_sala", { _slug: slug, _pin: senha }));
 }
+export const joinRoom = (slug: string, senha: string, nick: string) =>
+  call<void>("participar_sala", { _slug: slug, _senha: senha, _nick: nick });
+export const verifyAdmin = (slug: string, pin: string) => call<boolean>("admin_verificar", { _slug: slug, _pin: pin });
+export const setRegistrations = (slug: string, pin: string, abertas: boolean) =>
+  call<void>("admin_inscricoes", { _slug: slug, _pin: pin, _abertas: abertas });
+export const setVip = (slug: string, pin: string, historico: string, vip: string) =>
+  call<void>("admin_vip", { _slug: slug, _pin: pin, _historico: historico, _vip: vip });
+export const changeAdminPin = (slug: string, mestra: string, novoPin: string) =>
+  call<void>("r5_trocar_pin", { _slug: slug, _mestra: mestra, _novo_pin: novoPin });
+export const deleteRoom = (slug: string, mestra: string) => call<void>("r5_apagar", { _slug: slug, _mestra: mestra });

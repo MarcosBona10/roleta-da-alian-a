@@ -17,15 +17,21 @@ export type Database = {
       alianca_secrets: {
         Row: {
           alianca_id: string
+          master_hash: string | null
           pin_hash: string
+          room_hash: string | null
         }
         Insert: {
           alianca_id: string
+          master_hash?: string | null
           pin_hash: string
+          room_hash?: string | null
         }
         Update: {
           alianca_id?: string
+          master_hash?: string | null
           pin_hash?: string
+          room_hash?: string | null
         }
         Relationships: [
           {
@@ -41,6 +47,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          inscricoes_abertas: boolean
           nome: string
           slug: string
           spin_at: string | null
@@ -52,6 +59,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          inscricoes_abertas?: boolean
           nome: string
           slug: string
           spin_at?: string | null
@@ -63,6 +71,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          inscricoes_abertas?: boolean
           nome?: string
           slug?: string
           spin_at?: string | null
@@ -79,18 +88,21 @@ export type Database = {
           id: string
           nickname: string
           sorteado_em: string
+          vip: string | null
         }
         Insert: {
           alianca_id: string
           id?: string
           nickname: string
           sorteado_em?: string
+          vip?: string | null
         }
         Update: {
           alianca_id?: string
           id?: string
           nickname?: string
           sorteado_em?: string
+          vip?: string | null
         }
         Relationships: [
           {
@@ -136,7 +148,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _check_master: {
+        Args: { _mestra: string; _slug: string }
+        Returns: string
+      }
       _check_pin: { Args: { _pin: string; _slug: string }; Returns: string }
+      _check_room: { Args: { _senha: string; _slug: string }; Returns: string }
+      _inserir_nick: {
+        Args: { _id: string; _nick: string }
+        Returns: undefined
+      }
       acessar_sala: { Args: { _pin: string; _slug: string }; Returns: Json }
       admin_adicionar: {
         Args: { _nick: string; _pin: string; _slug: string }
@@ -147,6 +168,10 @@ export type Database = {
         Returns: undefined
       }
       admin_girar: { Args: { _pin: string; _slug: string }; Returns: string }
+      admin_inscricoes: {
+        Args: { _abertas: boolean; _pin: string; _slug: string }
+        Returns: undefined
+      }
       admin_limpar: {
         Args: { _pin: string; _slug: string }
         Returns: undefined
@@ -159,8 +184,22 @@ export type Database = {
         Args: { _pin: string; _slug: string }
         Returns: boolean
       }
+      admin_vip: {
+        Args: { _historico: string; _pin: string; _slug: string; _vip: string }
+        Returns: undefined
+      }
       criar_alianca: {
         Args: { _nome: string; _pin: string; _slug: string }
+        Returns: string
+      }
+      criar_sala: {
+        Args: {
+          _mestra: string
+          _nome: string
+          _pin: string
+          _senha: string
+          _slug: string
+        }
         Returns: string
       }
       listar_salas: {
@@ -171,6 +210,24 @@ export type Database = {
         }[]
       }
       participar: { Args: { _nick: string; _slug: string }; Returns: undefined }
+      participar_sala: {
+        Args: { _nick: string; _senha: string; _slug: string }
+        Returns: undefined
+      }
+      r5_apagar: {
+        Args: { _mestra: string; _slug: string }
+        Returns: undefined
+      }
+      r5_trocar_pin: {
+        Args: { _mestra: string; _novo_pin: string; _slug: string }
+        Returns: undefined
+      }
+      sala_info: {
+        Args: { _slug: string }
+        Returns: {
+          nome: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
