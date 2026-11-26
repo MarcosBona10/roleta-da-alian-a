@@ -5,4 +5,5 @@
 - [x] Ampliar animações fluidas e interações do Urek.
 - [x] Listar e contar salas disponíveis, exigindo PIN para acessar dados da sala.
 - [x] Apagar sala somente após validação de PIN dentro dela.
+- [ ] Substituir o bloqueio permanente de vencedores por um intervalo de 5 minutos e testar a regra.
 - [ ] Testar acesso, exclusão e telas no computador e celular.

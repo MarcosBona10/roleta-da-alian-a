@@ -158,6 +158,10 @@ export type Database = {
         Args: { _id: string; _nick: string }
         Returns: undefined
       }
+      _sorteio_em_cooldown: {
+        Args: { _agora: string; _sorteado_em: string }
+        Returns: boolean
+      }
       acessar_sala: { Args: { _pin: string; _slug: string }; Returns: Json }
       admin_adicionar: {
         Args: { _nick: string; _pin: string; _slug: string }
