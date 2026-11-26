@@ -152,7 +152,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
   const [mascot, setMascot] = useState<MascotState>("idle");
   const [winner, setWinner] = useState<string | null>(null);
   const [sound, setSound] = useState(true);
-  const [frozenHist, setFrozenHist] = useState<typeof historico | null>(null);
+  const [revealed, setRevealed] = useState<string | null | undefined>(undefined);
   const seenSpin = useRef<string | null | undefined>(undefined);
   const partsRef = useRef(participantes);
   partsRef.current = participantes;
@@ -162,7 +162,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
   // Start a spin whenever the room's spin_id changes (realtime), only if recent.
   useEffect(() => {
     if (!alianca) return;
-    if (seenSpin.current === undefined) { seenSpin.current = alianca.spin_id; return; }
+    if (seenSpin.current === undefined) { seenSpin.current = alianca.spin_id; setRevealed(alianca.spin_id); return; }
     if (!alianca.spin_id || alianca.spin_id === seenSpin.current) return;
     seenSpin.current = alianca.spin_id;
     const recent = alianca.spin_at && Date.now() - new Date(alianca.spin_at).getTime() < 20000;
@@ -172,8 +172,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
       names.splice(0, names.length, ...Array.from({ length: alianca.spin_count ?? 1 }, (_, i) => partsRef.current[i]?.nickname ?? "?"));
       names[alianca.spin_index ?? 0] = alianca.spin_winner ?? "?";
     }
-    if (!recent) return;
-    setFrozenHist(histRef.current);
+    if (!recent) { setRevealed(alianca.spin_id); return; }
     setMascot("spinning");
     setSpin({ id: alianca.spin_id, index: alianca.spin_index ?? 0, names });
   }, [alianca]);
@@ -181,7 +180,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
   const onDone = useCallback((w: string) => {
     setMascot("winner");
     setWinner(w);
-    setFrozenHist(null);
+    setRevealed(seenSpin.current);
   }, []);
 
   const [nick, setNick] = useState("");
@@ -220,7 +219,9 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
   }
 
   const spinning = mascot === "spinning";
-  const histShown = frozenHist ?? historico;
+  const pending = !!alianca?.spin_id && alianca.spin_id !== revealed;
+  const cutoff = pending && alianca?.spin_at ? new Date(alianca.spin_at).getTime() - 3000 : Infinity;
+  const histShown = alianca?.spin_id && revealed === undefined ? [] : historico.filter((h) => new Date(h.sorteado_em).getTime() < cutoff);
 
 
   return (
