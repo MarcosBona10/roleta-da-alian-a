@@ -30,5 +30,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Mascot artwork uses a CDN asset pointer with shared state-driven animation so all screens display the same uploaded character.
+- Background music uses one root-level HTML audio player with a CDN pointer, gesture-based playback and a saved mute preference so navigation never restarts or duplicates the track.
 - Room data is read only through PIN-verifying database RPCs; the public directory exposes names and slugs only, preventing direct-table access from bypassing the gate.
 - Active rooms refresh a single PIN-verified snapshot every two seconds instead of public realtime subscriptions, keeping private room data protected across all updates.

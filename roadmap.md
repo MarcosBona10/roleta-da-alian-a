@@ -7,3 +7,7 @@
 - [x] Apagar sala somente após validação de PIN dentro dela.
 - [ ] Substituir o bloqueio permanente de vencedores por um intervalo de 5 minutos e testar a regra.
 - [ ] Testar acesso, exclusão e telas no computador e celular.
+- [x] Manter créditos do desenvolvedor somente no rodapé.
+- [x] Criar trilha lofi original em loop com atmosfera de guerra suave e controle de música.
+- [x] Tornar os movimentos e interações do Urek mais visíveis e divertidos.
+- [x] Verificar os ajustes em computador e celular.

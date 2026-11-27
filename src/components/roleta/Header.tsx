@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { CREDIT_TEXT, FreeBadge } from "./Credits";
+import { FreeBadge } from "./Credits";
+import { MusicControl } from "./BackgroundMusic";
 
 export function Header({ right }: { right?: ReactNode }) {
   return (
@@ -10,10 +11,9 @@ export function Header({ right }: { right?: ReactNode }) {
           <div className="font-display text-lg font-black uppercase tracking-wider text-gradient text-glow sm:text-2xl">
             Roleta da Aliança
           </div>
-          <div className="truncate text-xs font-semibold text-muted-foreground sm:text-sm">{CREDIT_TEXT}</div>
           <div className="mt-1 hidden sm:block"><FreeBadge /></div>
         </Link>
-        {right}
+        <div className="flex shrink-0 items-center gap-2"><MusicControl />{right}</div>
       </div>
     </header>
   );
