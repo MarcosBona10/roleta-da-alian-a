@@ -11,3 +11,5 @@
 - [x] Criar trilha lofi original em loop com atmosfera de guerra suave e controle de música.
 - [x] Tornar os movimentos e interações do Urek mais visíveis e divertidos.
 - [x] Verificar os ajustes em computador e celular.
+- [ ] Trocar a chamada inicial pela frase solicitada, sem “justos”.
+- [ ] Substituir a trilha lofi por PHONK original e verificar reprodução e telas.

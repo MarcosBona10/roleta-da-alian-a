@@ -74,8 +74,8 @@ function Home() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
         <section className="flex flex-col items-center text-center">
           <Mascot state="idle" />
-          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-2 font-display text-3xl font-black uppercase leading-tight sm:text-5xl">
-            Sorteios <span className="text-gradient text-glow">justos</span> para sua aliança
+          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-2 font-display text-2xl font-black uppercase leading-tight sm:text-4xl">
+            Sorteio <span className="text-gradient text-glow">descomplicado</span> para sua aliança, aproveitem!
           </motion.h1>
           <p className="mt-3 max-w-xl text-lg text-muted-foreground">
             Crie a sala privada da aliança, compartilhe o link e a senha com seus membros e gire a roleta ao vivo.
