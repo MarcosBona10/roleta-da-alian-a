@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, History, KeyRound, Lock, LockOpen, LogOut, Plus, RotateCw, Shield, ShieldOff, Star, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
+import { Copy, History, KeyRound, Lock, LockOpen, LogOut, Plus, RotateCcw, RotateCw, Shield, ShieldOff, Star, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -211,6 +211,13 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
     void qc.invalidateQueries({ queryKey: roomKey });
     if (msg) toast.success(msg);
   }
+  async function redefinirHistorico() {
+    if (!adminPin || !confirm("Redefinir todo o Histórico de Condutores? Isso não pode ser desfeito.")) return;
+    const { error } = await supabase.rpc("admin_redefinir_historico", { _slug: slug, _pin: adminPin });
+    if (error) return void toast.error(errMsg(error));
+    void qc.invalidateQueries({ queryKey: roomKey });
+    toast.success("Histórico redefinido");
+  }
   async function remover(id: string) {
     if (!adminPin) return;
     const { error } = await supabase.rpc("admin_remover", { _slug: slug, _pin: adminPin, _participante: id });
@@ -280,26 +287,12 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
               </div>
             </form>
 
-            <div className="rounded-2xl border border-border bg-card/70 p-5">
-              <h2 className="flex items-center gap-2 font-display text-sm font-bold uppercase"><Users className="size-4 text-primary" /> Inscritos <span className="ml-auto rounded-full bg-primary/20 px-2 text-primary">{participantes.length}/{MAX_PARTICIPANTES}</span></h2>
-              <ul className="mt-3 max-h-72 space-y-1 overflow-y-auto pr-1">
-                {participantes.length === 0 && <li className="text-sm text-muted-foreground">Ninguém inscrito ainda.</li>}
-                {participantes.map((p, i) => (
-                  <li key={p.id} className="flex items-center gap-2 rounded-lg bg-muted/60 px-3 py-1.5 text-base font-semibold">
-                    <span className={`size-2 rounded-full ${i % 2 ? "bg-accent" : "bg-primary"}`} />
-                    <span className="truncate">{p.nickname}</span>
-                    {adminPin && !spinning && (
-                      <Button type="button" variant="ghost" size="icon" className="ml-auto size-7 text-muted-foreground hover:text-destructive" aria-label={`Remover ${p.nickname}`} onClick={() => remover(p.id)}><X className="size-4" /></Button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
           </aside>
         </div>
 
         <section className="mt-8 rounded-2xl border border-border bg-card/70 p-5">
-          <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase"><History className="text-accent" /> Histórico de Condutores</h2>
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase"><History className="text-accent" /> Histórico de Condutores
+            {adminPin && <Button variant="outline" size="sm" className="ml-auto" disabled={spinning || historico.length === 0} onClick={redefinirHistorico}><RotateCcw /> Redefinição</Button>}</h2>
           {histShown.length === 0 ? (
             <p className="mt-3 text-muted-foreground">Nenhum sorteio realizado ainda.</p>
           ) : (
@@ -325,6 +318,23 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
             </div>
           )}
         </section>
+        <div className="mt-8">
+            <div className="rounded-2xl border border-border bg-card/70 p-5">
+              <h2 className="flex items-center gap-2 font-display text-sm font-bold uppercase"><Users className="size-4 text-primary" /> Inscritos <span className="ml-auto rounded-full bg-primary/20 px-2 text-primary">{participantes.length}/{MAX_PARTICIPANTES}</span></h2>
+              <ul className="mt-3 max-h-96 grid gap-1 sm:grid-cols-2 lg:grid-cols-3 space-y-0 space-y-1 overflow-y-auto pr-1">
+                {participantes.length === 0 && <li className="text-sm text-muted-foreground">Ninguém inscrito ainda.</li>}
+                {participantes.map((p, i) => (
+                  <li key={p.id} className="flex items-center gap-2 rounded-lg bg-muted/60 px-3 py-1.5 text-base font-semibold">
+                    <span className={`size-2 rounded-full ${i % 2 ? "bg-accent" : "bg-primary"}`} />
+                    <span className="truncate">{p.nickname}</span>
+                    {adminPin && !spinning && (
+                      <Button type="button" variant="ghost" size="icon" className="ml-auto size-7 text-muted-foreground hover:text-destructive" aria-label={`Remover ${p.nickname}`} onClick={() => remover(p.id)}><X className="size-4" /></Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+        </div>
         {adminPin && (
           <section className="mt-8 rounded-2xl border border-destructive/40 bg-card/70 p-5">
             <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase"><KeyRound className="text-accent" /> Área exclusiva R5</h2>

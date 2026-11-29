@@ -180,6 +180,10 @@ export type Database = {
         Args: { _pin: string; _slug: string }
         Returns: undefined
       }
+      admin_redefinir_historico: {
+        Args: { _pin: string; _slug: string }
+        Returns: undefined
+      }
       admin_remover: {
         Args: { _participante: string; _pin: string; _slug: string }
         Returns: undefined
