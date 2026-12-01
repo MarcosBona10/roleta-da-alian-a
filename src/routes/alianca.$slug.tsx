@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, History, KeyRound, Lock, LockOpen, LogOut, Plus, RotateCcw, RotateCw, Shield, ShieldOff, Star, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
+import { Copy, History, ImagePlus, KeyRound, Lock, LockOpen, LogOut, Plus, RotateCcw, RotateCw, Shield, ShieldOff, Star, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,7 +14,7 @@ import { Mascot, type MascotState } from "@/components/roleta/Mascot";
 import { Wheel, type SpinRequest } from "@/components/roleta/Wheel";
 import { WinnerModal } from "@/components/roleta/WinnerModal";
 import { errMsg } from "@/lib/slug";
-import { accessRoom, changeAdminPin, deleteRoom, isAdminPin, joinRoom, MAX_PARTICIPANTES, roomInfo, setRegistrations, setVip, verifyAdmin } from "@/lib/rooms";
+import { accessRoom, changeAdminPin, deleteRoom, isAdminPin, joinRoom, MAX_PARTICIPANTES, roomInfo, roomCrest, setRoomCrest, fileToCrest, setRegistrations, setVip, verifyAdmin } from "@/lib/rooms";
 
 export const Route = createFileRoute("/alianca/$slug")({
   loader: async ({ params }) => {
@@ -89,6 +89,15 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
   const { data: snapshot, error } = useQuery({
     queryKey: roomKey, queryFn: () => accessRoom(slug, pin), refetchInterval: 2000, retry: false,
   });
+  const { data: brasao } = useQuery({ queryKey: ["brasao", slug, pin], queryFn: () => roomCrest(slug, pin), staleTime: 60000, refetchInterval: 60000 });
+  async function trocarBrasao(file: File | null) {
+    if (!adminPin) return;
+    try {
+      await setRoomCrest(slug, adminPin, file ? await fileToCrest(file) : null);
+      void qc.invalidateQueries({ queryKey: ["brasao", slug] });
+      toast.success(file ? "Brasão atualizado" : "Brasão padrão restaurado");
+    } catch (err) { toast.error(errMsg(err)); }
+  }
   const alianca = snapshot?.alianca;
   const participantes = snapshot?.participantes ?? [];
   const historico = snapshot?.historico ?? [];
@@ -252,12 +261,12 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
           <section className="border-gradient relative rounded-2xl p-4 sm:p-6">
             <div className="flex items-end justify-center gap-2">
-              <div className="hidden shrink-0 sm:block"><Mascot state={mascot} /></div>
+              <div className="hidden shrink-0 sm:block"><Mascot state={mascot} src={brasao} /></div>
               <div className="w-full max-w-[420px]">
                 <Wheel names={participantes.map((p) => p.nickname)} spin={spin} sound={sound} onDone={onDone} />
               </div>
             </div>
-            <div className="mt-2 flex justify-center sm:hidden"><Mascot state={mascot} /></div>
+            <div className="mt-2 flex justify-center sm:hidden"><Mascot state={mascot} src={brasao} /></div>
             {adminPin && (
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                 <Button variant="hero" size="xl" disabled={spinning || participantes.length < 2} onClick={() => adminCall("admin_girar")}>
@@ -267,6 +276,11 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
                   onClick={() => { if (confirm("Limpar a lista atual? O histórico será mantido.")) adminCall("admin_limpar", "Lista limpa"); }}>
                   <Trash2 /> Limpar lista
                 </Button>
+                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 font-semibold">
+                  <ImagePlus className="size-4 text-primary" /> Trocar brasão
+                  <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { void trocarBrasao(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+                </label>
+                {brasao && <Button variant="ghost" size="sm" onClick={() => trocarBrasao(null)}>Restaurar padrão</Button>}
                 <label className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 font-semibold">
                   <Switch checked={abertas} onCheckedChange={toggleInscricoes} disabled={spinning} />
                   {abertas ? <><LockOpen className="size-4 text-primary" /> Inscrições abertas</> : <><Lock className="size-4 text-accent" /> Inscrições fechadas</>}

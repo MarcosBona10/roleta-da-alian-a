@@ -45,6 +45,7 @@ export type Database = {
       }
       aliancas: {
         Row: {
+          brasao: string | null
           created_at: string
           id: string
           inscricoes_abertas: boolean
@@ -57,6 +58,7 @@ export type Database = {
           spin_winner: string | null
         }
         Insert: {
+          brasao?: string | null
           created_at?: string
           id?: string
           inscricoes_abertas?: boolean
@@ -69,6 +71,7 @@ export type Database = {
           spin_winner?: string | null
         }
         Update: {
+          brasao?: string | null
           created_at?: string
           id?: string
           inscricoes_abertas?: boolean
@@ -171,6 +174,10 @@ export type Database = {
         Args: { _pin: string; _slug: string }
         Returns: undefined
       }
+      admin_brasao: {
+        Args: { _img: string; _pin: string; _slug: string }
+        Returns: undefined
+      }
       admin_girar: { Args: { _pin: string; _slug: string }; Returns: string }
       admin_inscricoes: {
         Args: { _abertas: boolean; _pin: string; _slug: string }
@@ -230,6 +237,7 @@ export type Database = {
         Args: { _mestra: string; _novo_pin: string; _slug: string }
         Returns: undefined
       }
+      sala_brasao: { Args: { _senha: string; _slug: string }; Returns: string }
       sala_info: {
         Args: { _slug: string }
         Returns: {

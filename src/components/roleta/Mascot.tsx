@@ -8,7 +8,8 @@ export type MascotState = "idle" | "spinning" | "winner";
 const CYCLE = 3.4;
 const loop = { duration: CYCLE, repeat: Infinity, ease: "easeInOut" as const };
 
-export function Mascot({ state }: { state: MascotState }) {
+export function Mascot({ state, src }: { state: MascotState; src?: string | null | undefined }) {
+  const img = src || brasaoAsset.url;
   const reduced = useReducedMotion();
   const [reacting, setReacting] = useState(false);
   const fast = state === "spinning";
@@ -31,7 +32,7 @@ export function Mascot({ state }: { state: MascotState }) {
     <motion.div aria-hidden className="pointer-events-none absolute inset-0"
       style={{ clipPath: side === "left" ? "polygon(2% 12%, 49% 12%, 49% 48%, 2% 48%)" : "polygon(51% 12%, 98% 12%, 98% 48%, 51% 48%)", transformOrigin: side === "left" ? "45% 35%" : "55% 35%" }}
       animate={tiger(side === "left" ? 1 : -1)}>
-      <img src={brasaoAsset.url} alt="" className="h-full w-full object-contain" draggable={false} />
+      <img src={img} alt="" className="h-full w-full object-contain" draggable={false} />
     </motion.div>
   );
 
@@ -41,9 +42,9 @@ export function Mascot({ state }: { state: MascotState }) {
         animate={reduced ? {} : { scaleX: [1, 1, 0.6, 1, 1], opacity: [0.6, 0.6, 0.25, 0.6, 0.6] }} transition={{ ...loop, duration: CYCLE * speed, times: [0, 0.55, 0.65, 0.74, 1] }} />
       <button type="button" className="relative h-full w-full cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-ring" aria-label="Brasão da aliança AMGD" title="Brasão da aliança AMGD" onClick={() => { if (!reduced) setReacting(true); }}>
         <motion.div className="relative h-full w-full origin-bottom" animate={crest} onAnimationComplete={() => { if (reacting) setReacting(false); }}>
-          <img src={brasaoAsset.url} alt="Brasão AMGD Armagedoom com coroa e dois tigres vermelhos" width={1254} height={1254} className="h-full w-full object-contain drop-shadow-[0_0_14px_rgba(249,115,22,0.45)]" draggable={false} />
-          {half("left")}
-          {half("right")}
+          <img src={img} alt={src ? "Brasão da aliança" : "Brasão AMGD Armagedoom com coroa e dois tigres vermelhos"} width={1254} height={1254} className="h-full w-full object-contain drop-shadow-[0_0_14px_rgba(249,115,22,0.45)]" draggable={false} />
+          {!src && half("left")}
+          {!src && half("right")}
         </motion.div>
       </button>
       {!reduced && (

@@ -48,3 +48,16 @@ export const setVip = (slug: string, pin: string, historico: string, vip: string
 export const changeAdminPin = (slug: string, mestra: string, novoPin: string) =>
   call<void>("r5_trocar_pin", { _slug: slug, _mestra: mestra, _novo_pin: novoPin });
 export const deleteRoom = (slug: string, mestra: string) => call<void>("r5_apagar", { _slug: slug, _mestra: mestra });
+
+export const roomCrest = (slug: string, senha: string) => call<string | null>("sala_brasao", { _slug: slug, _senha: senha });
+export const setRoomCrest = (slug: string, pin: string, img: string | null) => call("admin_brasao", { _slug: slug, _pin: pin, _img: img ?? "" });
+/** Shrinks an image file to a square-bounded WebP data URL (max 320px). */
+export async function fileToCrest(file: File): Promise<string> {
+  if (!file.type.startsWith("image/")) throw new Error("Escolha um arquivo de imagem");
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 320 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/webp", 0.85);
+}
