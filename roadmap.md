@@ -13,3 +13,4 @@
 - [x] Verificar os ajustes em computador e celular.
 - [x] Trocar a chamada inicial pela frase solicitada, sem “justos”.
 - [x] Substituir a trilha lofi por PHONK original e verificar reprodução e telas.
+- [ ] Nova ideia do usuário para o espaço do brasão (aguardando detalhes)
