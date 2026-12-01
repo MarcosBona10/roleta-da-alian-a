@@ -45,6 +45,8 @@ function RoomGate() {
   const [checking, setChecking] = useState(true);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
+  const [crest, setCrest] = useState<string | null>(null);
+  useEffect(() => { if (!validatedPin) setCrest(localStorage.getItem(`brasao:${slug}`)); }, [slug, validatedPin]);
   useEffect(() => {
     let active = true;
     const saved = sessionStorage.getItem(`sala:${slug}`);
@@ -71,7 +73,7 @@ function RoomGate() {
     sessionStorage.removeItem(`sala:${slug}`); sessionStorage.removeItem(`admin:${slug}`); setValidatedPin(null);
   }} />;
   return <div className="flex min-h-screen flex-col"><Header /><main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center px-4 py-8">
-    <Mascot state="idle" /><h1 className="mt-4 break-words text-center font-display text-xl font-bold">{nome}</h1>
+    <Mascot state="idle" src={crest} /><h1 className="mt-4 break-words text-center font-display text-xl font-bold">{nome}</h1>
     {checking ? <p className="mt-6 text-muted-foreground">Validando acesso…</p> : <form onSubmit={unlock} className="mt-6 w-full space-y-4">
       <label htmlFor="room-pin" className="flex items-center gap-2 font-semibold"><Lock className="size-4" /> Senha da Sala</label>
       <Input id="room-pin" type="password" required maxLength={32} autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} placeholder="6 caracteres" className="h-12" />
@@ -90,6 +92,10 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
     queryKey: roomKey, queryFn: () => accessRoom(slug, pin), refetchInterval: 2000, retry: false,
   });
   const { data: brasao } = useQuery({ queryKey: ["brasao", slug, pin], queryFn: () => roomCrest(slug, pin), staleTime: 60000, refetchInterval: 60000 });
+  useEffect(() => {
+    if (brasao === undefined) return;
+    if (brasao) localStorage.setItem(`brasao:${slug}`, brasao); else localStorage.removeItem(`brasao:${slug}`);
+  }, [brasao, slug]);
   async function trocarBrasao(file: File | null) {
     if (!adminPin) return;
     try {
