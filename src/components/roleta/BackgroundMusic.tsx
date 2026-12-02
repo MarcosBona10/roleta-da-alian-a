@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Music2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import musicAsset from "@/assets/alianca-phonk-loop.mp3.asset.json";
+import musicAsset from "@/assets/you-dropped-a-bomb-on-me.mp3.asset.json";
 
 const MusicContext = createContext({ playing: false, toggle: () => {} });
 
