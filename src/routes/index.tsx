@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { DoorOpen, Lock, ShieldPlus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Header } from "@/components/roleta/Header";
 import { Footer } from "@/components/roleta/Credits";
-import { Mascot } from "@/components/roleta/Mascot";
+import heroArt from "@/assets/roleta-last-war.webp.asset.json";
 import { errMsg, extractSlug, slugify } from "@/lib/slug";
 import { accessRoom, createRoom, isAdminPin, isMasterKey, isRoomPassword } from "@/lib/rooms";
 
@@ -27,6 +27,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const navigate = useNavigate();
+  const reduced = useReducedMotion();
   const [nome, setNome] = useState("");
   const [senha, setSenha] = useState("");
   const [pin, setPin] = useState("");
@@ -73,7 +74,20 @@ function Home() {
       <Header />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
         <section className="flex flex-col items-center text-center">
-          <Mascot state="idle" />
+          <motion.div
+            className="relative h-56 w-56 sm:h-72 sm:w-72"
+            animate={reduced ? {} : { y: [0, -10, 0], rotate: [0, -1.2, 1.2, 0], scale: [1, 1.03, 1] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <img
+              src={heroArt.url}
+              alt="Roleta do Last War cercada por personagens, moedas e gemas"
+              width={1100}
+              height={1100}
+              className="h-full w-full object-contain drop-shadow-[0_0_28px_rgba(0,82,212,0.45)]"
+              draggable={false}
+            />
+          </motion.div>
           <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-2 font-display text-2xl font-black uppercase leading-tight sm:text-4xl">
             Sorteio <span className="text-gradient text-glow">descomplicado</span> para sua aliança, aproveitem!
           </motion.h1>
