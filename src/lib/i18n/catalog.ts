@@ -1,0 +1,146 @@
+// Columns: English, Spanish, French, German, Russian, simplified Chinese, Japanese, Korean.
+export const languages = [
+  { code: 'pt-BR', name: 'Português' }, { code: 'en', name: 'English' },
+  { code: 'es', name: 'Español' }, { code: 'fr', name: 'Français' },
+  { code: 'de', name: 'Deutsch' }, { code: 'ru', name: 'Русский' },
+  { code: 'zh-CN', name: '简体中文' }, { code: 'ja', name: '日本語' }, { code: 'ko', name: '한국어' },
+] as const;
+export type Locale = typeof languages[number]['code'];
+const rows = `
+Idioma|Language|Idioma|Langue|Sprache|Язык|语言|言語|언어
+Roleta da Aliança|Alliance Wheel|Ruleta de la Alianza|Roulette de l’alliance|Allianz-Glücksrad|Рулетка альянса|联盟转盘|同盟ルーレット|연맹 룰렛
+Sorteio descomplicado para sua aliança, aproveitem!|Easy draws for your alliance. Enjoy!|¡Sorteos sencillos para tu alianza, disfruten!|Des tirages simples pour votre alliance, profitez-en !|Unkomplizierte Auslosungen für eure Allianz. Viel Spaß!|Простые розыгрыши для вашего альянса. Удачи!|轻松为联盟抽奖，祝大家玩得开心！|同盟の抽選を手軽に。楽しみましょう！|연맹을 위한 간편한 추첨, 즐겨 보세요!
+Crie a sala privada da aliança, compartilhe o link e a senha com seus membros e gire a roleta ao vivo.|Create a private alliance room, share the link and password with your members and spin live.|Crea una sala privada, comparte el enlace y la contraseña con los miembros y gira la ruleta en vivo.|Créez une salle privée, partagez le lien et le mot de passe avec vos membres et lancez la roulette en direct.|Erstellt einen privaten Allianzraum, teilt Link und Passwort mit den Mitgliedern und dreht live.|Создайте закрытую комнату, поделитесь ссылкой и паролем с участниками и запустите рулетку в прямом эфире.|创建联盟私人房间，与成员分享链接和密码，实时转动转盘。|同盟の非公開ルームを作り、メンバーにリンクとパスワードを共有して、リアルタイムで抽選しましょう。|비공개 연맹 방을 만들고 멤버에게 링크와 비밀번호를 공유하여 실시간으로 룰렛을 돌리세요.
+Criar Sala da Aliança|Create Alliance Room|Crear Sala de la Alianza|Créer une salle d’alliance|Allianzraum erstellen|Создать комнату альянса|创建联盟房间|同盟ルームを作成|연맹 방 만들기
+Nome/Tag da Aliança|Alliance Name/Tag|Nombre/Etiqueta de la Alianza|Nom/Tag de l’alliance|Allianzname/Tag|Название/тег альянса|联盟名称/标签|同盟名／タグ|연맹 이름/태그
+Senha da Sala (membros) — 6 caracteres, sem espaço|Room Password (members) — 6 characters, no spaces|Contraseña de la sala (miembros) — 6 caracteres, sin espacios|Mot de passe de la salle (membres) — 6 caractères, sans espaces|Raumpasswort (Mitglieder) — 6 Zeichen, ohne Leerzeichen|Пароль комнаты (участники) — 6 символов без пробелов|房间密码（成员）— 6个字符，无空格|ルームのパスワード（メンバー）— 空白なしの6文字|방 비밀번호 (멤버) — 공백 없이 6자
+PIN R4/R5 — 6 números|R4/R5 PIN — 6 digits|PIN R4/R5 — 6 dígitos|PIN R4/R5 — 6 chiffres|R4/R5-PIN — 6 Ziffern|PIN R4/R5 — 6 цифр|R4/R5 PIN — 6位数字|R4/R5 PIN — 6桁の数字|R4/R5 PIN — 숫자 6자리
+Chave Mestra R5 — troca o PIN e apaga a sala|R5 Master Key — change the PIN and delete the room|Clave maestra R5 — cambia el PIN y elimina la sala|Clé maîtresse R5 — modifier le PIN et supprimer la salle|R5-Hauptschlüssel — PIN ändern und Raum löschen|Мастер-ключ R5 — смена PIN и удаление комнаты|R5主密钥 — 修改PIN并删除房间|R5マスターキー — PIN変更とルーム削除|R5 마스터 키 — PIN 변경 및 방 삭제
+Mínimo 6 caracteres|At least 6 characters|Mínimo 6 caracteres|Au moins 6 caractères|Mindestens 6 Zeichen|Не менее 6 символов|至少6个字符|6文字以上|최소 6자
+Guarde as três credenciais. A chave mestra é só do R5 e não pode ser recuperada.|Keep all three credentials safe. The master key is for R5 only and cannot be recovered.|Guarda las tres credenciales. La clave maestra es solo para R5 y no se puede recuperar.|Conservez les trois identifiants. La clé maîtresse est réservée au R5 et ne peut pas être récupérée.|Bewahrt alle drei Zugangsdaten sicher auf. Der Hauptschlüssel ist nur für R5 und kann nicht wiederhergestellt werden.|Сохраните все три кода доступа. Мастер-ключ только для R5 и не подлежит восстановлению.|请妥善保存三项凭证。主密钥仅供R5使用，无法找回。|3つの認証情報を保管してください。マスターキーはR5専用で、復元できません。|세 가지 인증 정보를 보관하세요. 마스터 키는 R5 전용이며 복구할 수 없습니다.
+Criando…|Creating…|Creando…|Création…|Wird erstellt…|Создание…|创建中…|作成中…|생성 중…
+Criar sala|Create room|Crear sala|Créer la salle|Raum erstellen|Создать комнату|创建房间|ルームを作成|방 만들기
+Entrar em uma Sala|Join a Room|Entrar en una Sala|Rejoindre une salle|Raum betreten|Войти в комнату|加入房间|ルームに入る|방 입장
+As salas são privadas e não aparecem em nenhuma lista. Peça o link e a senha ao R4/R5 da sua aliança.|Rooms are private and are not listed. Ask your alliance’s R4/R5 for the link and password.|Las salas son privadas y no aparecen en listas. Pide el enlace y la contraseña al R4/R5 de tu alianza.|Les salles sont privées et ne sont pas répertoriées. Demandez le lien et le mot de passe au R4/R5 de votre alliance.|Räume sind privat und werden nicht aufgelistet. Fragt R4/R5 eurer Allianz nach Link und Passwort.|Комнаты закрытые и не отображаются в списках. Попросите ссылку и пароль у R4/R5 своего альянса.|房间是私密的，不会公开列出。请向联盟R4/R5索取链接和密码。|ルームは非公開で一覧には表示されません。同盟のR4/R5にリンクとパスワードを聞いてください。|방은 비공개이며 목록에 표시되지 않습니다. 연맹 R4/R5에게 링크와 비밀번호를 요청하세요.
+Código ou link da aliança|Alliance code or link|Código o enlace de la alianza|Code ou lien de l’alliance|Allianzcode oder Link|Код или ссылка альянса|联盟代码或链接|同盟コードまたはリンク|연맹 코드 또는 링크
+Senha da Sala|Room Password|Contraseña de la Sala|Mot de passe de la salle|Raumpasswort|Пароль комнаты|房间密码|ルームのパスワード|방 비밀번호
+6 caracteres|6 characters|6 caracteres|6 caractères|6 Zeichen|6 символов|6个字符|6文字|6자
+Validando…|Validating…|Validando…|Vérification…|Wird geprüft…|Проверка…|验证中…|確認中…|확인 중…
+Entrar|Join|Entrar|Entrer|Beitreten|Войти|加入|入る|입장
+Informe o nome/tag da aliança|Enter the alliance name/tag|Introduce el nombre/etiqueta de la alianza|Saisissez le nom/tag de l’alliance|Allianzname/Tag eingeben|Введите название/тег альянса|请输入联盟名称/标签|同盟名／タグを入力してください|연맹 이름/태그를 입력하세요
+A senha da sala deve ter exatamente 6 caracteres, sem espaços|The room password must have exactly 6 characters, without spaces|La contraseña debe tener exactamente 6 caracteres, sin espacios|Le mot de passe doit contenir exactement 6 caractères, sans espaces|Das Raumpasswort muss genau 6 Zeichen ohne Leerzeichen haben|Пароль комнаты должен содержать ровно 6 символов без пробелов|房间密码必须为6个字符，不能含空格|パスワードは空白なしの6文字にしてください|방 비밀번호는 공백 없이 정확히 6자여야 합니다
+O PIN R4/R5 deve ter exatamente 6 números|The R4/R5 PIN must have exactly 6 digits|El PIN R4/R5 debe tener exactamente 6 dígitos|Le PIN R4/R5 doit contenir exactement 6 chiffres|Die R4/R5-PIN muss genau 6 Ziffern haben|PIN R4/R5 должен содержать ровно 6 цифр|R4/R5 PIN必须为6位数字|R4/R5 PINは6桁の数字にしてください|R4/R5 PIN은 정확히 숫자 6자리여야 합니다
+A chave mestra R5 deve ter 6 a 32 caracteres, sem espaços|The R5 master key must have 6–32 characters, without spaces|La clave maestra R5 debe tener de 6 a 32 caracteres, sin espacios|La clé maîtresse R5 doit contenir de 6 à 32 caractères, sans espaces|Der R5-Hauptschlüssel muss 6–32 Zeichen ohne Leerzeichen haben|Мастер-ключ R5 должен содержать 6–32 символа без пробелов|R5主密钥须为6至32个字符，无空格|R5マスターキーは空白なしの6～32文字にしてください|R5 마스터 키는 공백 없이 6~32자여야 합니다
+Sala criada! Compartilhe o link e a senha da sala com seus membros.|Room created! Share the room link and password with your members.|¡Sala creada! Comparte el enlace y la contraseña con tus miembros.|Salle créée ! Partagez le lien et le mot de passe avec vos membres.|Raum erstellt! Teilt Link und Passwort mit euren Mitgliedern.|Комната создана! Поделитесь ссылкой и паролем с участниками.|房间已创建！请与成员分享链接和密码。|ルームを作成しました！メンバーにリンクとパスワードを共有してください。|방이 생성되었습니다! 멤버에게 링크와 비밀번호를 공유하세요.
+Cole o link ou código da aliança|Paste the alliance link or code|Pega el enlace o código de la alianza|Collez le lien ou le code de l’alliance|Allianzlink oder Code einfügen|Вставьте ссылку или код альянса|请粘贴联盟链接或代码|同盟のリンクまたはコードを貼り付けてください|연맹 링크 또는 코드를 붙여넣으세요
+Sala não encontrada ou senha incorreta|Room not found or incorrect password|Sala no encontrada o contraseña incorrecta|Salle introuvable ou mot de passe incorrect|Raum nicht gefunden oder falsches Passwort|Комната не найдена или неверный пароль|房间不存在或密码错误|ルームが見つからないか、パスワードが違います|방을 찾을 수 없거나 비밀번호가 틀립니다
+Senha da sala incorreta|Incorrect room password|Contraseña de la sala incorrecta|Mot de passe de la salle incorrect|Falsches Raumpasswort|Неверный пароль комнаты|房间密码错误|ルームのパスワードが違います|방 비밀번호가 틀립니다
+Validando acesso…|Checking access…|Verificando acceso…|Vérification de l’accès…|Zugang wird geprüft…|Проверка доступа…|验证访问权限…|アクセス確認中…|접근 확인 중…
+Peça a senha da sala ao R4/R5 da sua aliança.|Ask your alliance’s R4/R5 for the room password.|Pide la contraseña al R4/R5 de tu alianza.|Demandez le mot de passe au R4/R5 de votre alliance.|Fragt R4/R5 eurer Allianz nach dem Raumpasswort.|Попросите пароль комнаты у R4/R5 своего альянса.|请向联盟R4/R5索取房间密码。|同盟のR4/R5にルームのパスワードを聞いてください。|연맹 R4/R5에게 방 비밀번호를 요청하세요.
+Entrar na sala|Enter room|Entrar en la sala|Entrer dans la salle|Raum betreten|Войти в комнату|进入房间|ルームに入る|방 입장
+Brasão atualizado|Crest updated|Escudo actualizado|Blason mis à jour|Wappen aktualisiert|Герб обновлён|徽章已更新|紋章を更新しました|문장이 업데이트되었습니다
+Brasão padrão restaurado|Default crest restored|Escudo predeterminado restaurado|Blason par défaut rétabli|Standardwappen wiederhergestellt|Герб по умолчанию восстановлен|已恢复默认徽章|既定の紋章を復元しました|기본 문장이 복원되었습니다
+O PIN R4/R5 tem 6 números|The R4/R5 PIN has 6 digits|El PIN R4/R5 tiene 6 dígitos|Le PIN R4/R5 comporte 6 chiffres|Die R4/R5-PIN hat 6 Ziffern|PIN R4/R5 состоит из 6 цифр|R4/R5 PIN为6位数字|R4/R5 PINは6桁の数字です|R4/R5 PIN은 숫자 6자리입니다
+Modo R5/R4 liberado|R5/R4 mode unlocked|Modo R5/R4 habilitado|Mode R5/R4 déverrouillé|R5/R4-Modus freigeschaltet|Режим R5/R4 открыт|R5/R4模式已解锁|R5/R4モードを解除しました|R5/R4 모드가 활성화되었습니다
+PIN R4/R5 incorreto|Incorrect R4/R5 PIN|PIN R4/R5 incorrecto|PIN R4/R5 incorrect|Falsche R4/R5-PIN|Неверный PIN R4/R5|R4/R5 PIN错误|R4/R5 PINが違います|R4/R5 PIN이 틀립니다
+O novo PIN deve ter exatamente 6 números|The new PIN must have exactly 6 digits|El nuevo PIN debe tener exactamente 6 dígitos|Le nouveau PIN doit contenir exactement 6 chiffres|Die neue PIN muss genau 6 Ziffern haben|Новый PIN должен содержать ровно 6 цифр|新PIN必须为6位数字|新しいPINは6桁の数字にしてください|새 PIN은 정확히 숫자 6자리여야 합니다
+PIN R4/R5 alterado. Informe o novo PIN aos R4.|R4/R5 PIN changed. Share the new PIN with R4.|PIN R4/R5 cambiado. Informa el nuevo PIN a los R4.|PIN R4/R5 modifié. Communiquez le nouveau PIN aux R4.|R4/R5-PIN geändert. Teilt die neue PIN mit R4.|PIN R4/R5 изменён. Сообщите новый PIN участникам R4.|R4/R5 PIN已修改。请告知R4新PIN。|R4/R5 PINを変更しました。R4に新しいPINを伝えてください。|R4/R5 PIN이 변경되었습니다. R4에게 새 PIN을 알려주세요.
+Inscrições abertas|Registration open|Inscripciones abiertas|Inscriptions ouvertes|Anmeldung offen|Регистрация открыта|报名开放|参加受付中|등록 열림
+Inscrições fechadas|Registration closed|Inscripciones cerradas|Inscriptions fermées|Anmeldung geschlossen|Регистрация закрыта|报名关闭|参加受付終了|등록 닫힘
+Convidado VIP registrado|VIP guest saved|Invitado VIP registrado|Invité VIP enregistré|VIP-Gast gespeichert|VIP-гость сохранён|VIP嘉宾已保存|VIPゲストを登録しました|VIP 게스트가 저장되었습니다
+Sala indisponível. Valide o acesso novamente.|Room unavailable. Verify access again.|Sala no disponible. Verifica el acceso de nuevo.|Salle indisponible. Vérifiez à nouveau l’accès.|Raum nicht verfügbar. Zugang erneut prüfen.|Комната недоступна. Подтвердите доступ снова.|房间不可用。请重新验证访问权限。|ルームが利用できません。再度アクセスを確認してください。|방을 사용할 수 없습니다. 접근을 다시 확인하세요.
+Sala apagada|Room deleted|Sala eliminada|Salle supprimée|Raum gelöscht|Комната удалена|房间已删除|ルームを削除しました|방이 삭제되었습니다
+Digite seu nickname (mín. 2 caracteres)|Enter your nickname (at least 2 characters)|Introduce tu nickname (mín. 2 caracteres)|Saisissez votre pseudo (2 caractères minimum)|Nickname eingeben (mind. 2 Zeichen)|Введите никнейм (не менее 2 символов)|输入昵称（至少2个字符）|ニックネームを入力（2文字以上）|닉네임을 입력하세요 (최소 2자)
+Esse nickname já está inscrito|This nickname is already registered|Este nickname ya está inscrito|Ce pseudo est déjà inscrit|Dieser Nickname ist bereits angemeldet|Этот никнейм уже зарегистрирован|该昵称已报名|このニックネームは登録済みです|이미 등록된 닉네임입니다
+A roleta está cheia (máximo 100 nicknames)|The wheel is full (maximum 100 nicknames)|La ruleta está llena (máximo 100 nicknames)|La roulette est pleine (100 pseudos maximum)|Das Glücksrad ist voll (maximal 100 Nicknames)|Рулетка заполнена (максимум 100 никнеймов)|转盘已满（最多100个昵称）|ルーレットは満員です（最大100名）|룰렛이 가득 찼습니다 (최대 닉네임 100개)
+As inscrições estão fechadas|Registration is closed|Las inscripciones están cerradas|Les inscriptions sont fermées|Die Anmeldung ist geschlossen|Регистрация закрыта|报名已关闭|参加受付は終了しています|등록이 닫혀 있습니다
+{nick} inscrito!|{nick} registered!|¡{nick} inscrito!|{nick} inscrit !|{nick} angemeldet!|{nick} зарегистрирован!|{nick} 已报名！|{nick} を登録しました！|{nick} 등록 완료!
+{nick} já é o condutor de hoje. Sortear outro condutor (somente se ele não ficou online)?|{nick} is already today’s conductor. Draw another (only if they did not come online)?|{nick} ya es el conductor de hoy. ¿Sortear otro (solo si no se conectó)?|{nick} est déjà le conducteur du jour. Tirer un autre (uniquement s’il ne s’est pas connecté) ?|{nick} ist bereits der heutige Fahrer. Erneut auslosen (nur wenn er nicht online kam)?|{nick} уже выбран водителем на сегодня. Выбрать другого (только если он не появился онлайн)?|{nick} 已是今日车长。重新抽选（仅在其未上线时）？|{nick} は今日の車掌です。別の車掌を抽選しますか（オンラインにならなかった場合のみ）？|{nick} 님은 이미 오늘의 차장입니다. 다시 추첨할까요 (접속하지 않았을 때만)?
+Redefinir todo o Histórico de Condutores? Isso não pode ser desfeito.|Reset the entire Conductor History? This cannot be undone.|¿Restablecer todo el historial de conductores? No se puede deshacer.|Réinitialiser tout l’historique des conducteurs ? Cette action est irréversible.|Den gesamten Fahrerverlauf zurücksetzen? Dies kann nicht rückgängig gemacht werden.|Сбросить всю историю водителей? Это нельзя отменить.|重置所有车长记录？此操作无法撤销。|車掌履歴をすべてリセットしますか？元に戻せません。|차장 기록 전체를 초기화할까요? 되돌릴 수 없습니다.
+Histórico redefinido|History reset|Historial restablecido|Historique réinitialisé|Verlauf zurückgesetzt|История сброшена|记录已重置|履歴をリセットしました|기록이 초기화되었습니다
+Sair da sala|Leave room|Salir de la sala|Quitter la salle|Raum verlassen|Выйти из комнаты|离开房间|ルームを退出|방 나가기
+Sala da aliança|Alliance room|Sala de la alianza|Salle de l’alliance|Allianzraum|Комната альянса|联盟房间|同盟ルーム|연맹 방
+Sair do modo R5/R4|Exit R5/R4 mode|Salir del modo R5/R4|Quitter le mode R5/R4|R5/R4-Modus verlassen|Выйти из режима R5/R4|退出R5/R4模式|R5/R4モードを終了|R5/R4 모드 종료
+Copiar link|Copy link|Copiar enlace|Copier le lien|Link kopieren|Копировать ссылку|复制链接|リンクをコピー|링크 복사
+Link copiado!|Link copied!|¡Enlace copiado!|Lien copié !|Link kopiert!|Ссылка скопирована!|链接已复制！|リンクをコピーしました！|링크가 복사되었습니다!
+Som|Sound|Sonido|Son|Ton|Звук|音效|効果音|효과음
+Girar roleta|Spin wheel|Girar ruleta|Lancer la roulette|Glücksrad drehen|Запустить рулетку|转动转盘|ルーレットを回す|룰렛 돌리기
+Limpar a lista atual? O histórico será mantido.|Clear the current list? History will be kept.|¿Vaciar la lista actual? Se conservará el historial.|Vider la liste actuelle ? L’historique sera conservé.|Aktuelle Liste leeren? Der Verlauf bleibt erhalten.|Очистить текущий список? История сохранится.|清空当前名单？记录将保留。|現在のリストを消去しますか？履歴は残ります。|현재 목록을 비울까요? 기록은 유지됩니다.
+Lista limpa|List cleared|Lista vaciada|Liste vidée|Liste geleert|Список очищен|名单已清空|リストを消去しました|목록이 비워졌습니다
+Limpar lista|Clear list|Vaciar lista|Vider la liste|Liste leeren|Очистить список|清空名单|リストを消去|목록 비우기
+Trocar brasão|Change crest|Cambiar escudo|Changer le blason|Wappen ändern|Сменить герб|更换徽章|紋章を変更|문장 변경
+Restaurar padrão|Restore default|Restaurar predeterminado|Rétablir par défaut|Standard wiederherstellen|Восстановить по умолчанию|恢复默认|既定に戻す|기본값 복원
+Somente R4/R5 podem girar. Todos assistem ao vivo.|Only R4/R5 can spin. Everyone watches live.|Solo R4/R5 pueden girar. Todos ven en vivo.|Seuls les R4/R5 peuvent lancer. Tous regardent en direct.|Nur R4/R5 können drehen. Alle schauen live zu.|Только R4/R5 могут запускать. Все наблюдают в прямом эфире.|仅R4/R5可转动。所有人可实时观看。|R4/R5のみ回せます。全員がリアルタイムで見られます。|R4/R5만 돌릴 수 있습니다. 모두 실시간으로 시청합니다.
+Adicionar nickname|Add nickname|Añadir nickname|Ajouter un pseudo|Nickname hinzufügen|Добавить никнейм|添加昵称|ニックネームを追加|닉네임 추가
+Nickname no Jogo|In-game nickname|Nickname en el juego|Pseudo en jeu|Nickname im Spiel|Никнейм в игре|游戏昵称|ゲーム内のニックネーム|게임 닉네임
+Inscrições fechadas para membros|Registration closed for members|Inscripciones cerradas para miembros|Inscriptions fermées aux membres|Anmeldung für Mitglieder geschlossen|Регистрация для участников закрыта|成员报名已关闭|メンバーの参加受付終了|멤버 등록 닫힘
+Roleta cheia: {count} nicknames.|Wheel full: {count} nicknames.|Ruleta llena: {count} nicknames.|Roulette pleine : {count} pseudos.|Glücksrad voll: {count} Nicknames.|Рулетка заполнена: {count} никнеймов.|转盘已满：{count}个昵称。|ルーレット満員：{count}名。|룰렛 가득 참: 닉네임 {count}개.
+Seu nick|Your nickname|Tu nickname|Votre pseudo|Dein Nickname|Ваш никнейм|你的昵称|ニックネーム|내 닉네임
+Participar|Participate|Participar|Participer|Teilnehmen|Участвовать|参加|参加する|참여
+Histórico de Condutores|Conductor History|Historial de Conductores|Historique des conducteurs|Fahrerverlauf|История водителей|车长记录|車掌履歴|차장 기록
+Redefinição|Reset|Restablecer|Réinitialiser|Zurücksetzen|Сброс|重置|リセット|초기화
+Nenhum sorteio realizado ainda.|No draws yet.|Aún no hay sorteos.|Aucun tirage effectué.|Noch keine Auslosungen.|Розыгрышей пока нет.|尚无抽奖。|まだ抽選はありません。|아직 추첨이 없습니다.
+Condutor|Conductor|Conductor|Conducteur|Fahrer|Водитель|车长|車掌|차장
+Convidado VIP|VIP guest|Invitado VIP|Invité VIP|VIP-Gast|VIP-гость|VIP嘉宾|VIPゲスト|VIP 게스트
+Data|Date|Fecha|Date|Datum|Дата|日期|日付|날짜
+Hora|Time|Hora|Heure|Uhrzeit|Время|时间|時刻|시간
+Nick do VIP|VIP nickname|Nickname del VIP|Pseudo du VIP|VIP-Nickname|Никнейм VIP|VIP昵称|VIPのニックネーム|VIP 닉네임
+Salvar VIP|Save VIP|Guardar VIP|Enregistrer le VIP|VIP speichern|Сохранить VIP|保存VIP|VIPを保存|VIP 저장
+Inscritos|Participants|Inscritos|Inscrits|Teilnehmer|Участники|已报名|参加者|참가자
+Ninguém inscrito ainda.|No participants yet.|Aún no hay inscritos.|Aucun inscrit pour le moment.|Noch keine Teilnehmer.|Участников пока нет.|暂无报名者。|まだ参加者はいません。|아직 참가자가 없습니다.
+Remover {nick}|Remove {nick}|Eliminar {nick}|Retirer {nick}|{nick} entfernen|Удалить {nick}|移除 {nick}|{nick} を削除|{nick} 삭제
+Área exclusiva R5|R5-only area|Área exclusiva R5|Espace réservé au R5|Exklusiver R5-Bereich|Зона только для R5|R5专属区域|R5専用エリア|R5 전용 영역
+Exige a Chave Mestra R5 definida na criação da sala.|Requires the R5 Master Key set when creating the room.|Requiere la clave maestra R5 definida al crear la sala.|Nécessite la clé maîtresse R5 définie à la création de la salle.|Erfordert den beim Erstellen festgelegten R5-Hauptschlüssel.|Требуется мастер-ключ R5, заданный при создании комнаты.|需要创建房间时设置的R5主密钥。|ルーム作成時に設定したR5マスターキーが必要です。|방 생성 시 설정한 R5 마스터 키가 필요합니다.
+Chave Mestra R5|R5 Master Key|Clave maestra R5|Clé maîtresse R5|R5-Hauptschlüssel|Мастер-ключ R5|R5主密钥|R5マスターキー|R5 마스터 키
+Novo PIN R4/R5 (6 números)|New R4/R5 PIN (6 digits)|Nuevo PIN R4/R5 (6 dígitos)|Nouveau PIN R4/R5 (6 chiffres)|Neue R4/R5-PIN (6 Ziffern)|Новый PIN R4/R5 (6 цифр)|新R4/R5 PIN（6位数字）|新しいR4/R5 PIN（6桁）|새 R4/R5 PIN (숫자 6자리)
+Alterar PIN|Change PIN|Cambiar PIN|Modifier le PIN|PIN ändern|Сменить PIN|修改PIN|PINを変更|PIN 변경
+Apagar Sala|Delete Room|Eliminar Sala|Supprimer la salle|Raum löschen|Удалить комнату|删除房间|ルームを削除|방 삭제
+Painel R5/R4|R5/R4 Panel|Panel R5/R4|Panneau R5/R4|R5/R4-Bereich|Панель R5/R4|R5/R4面板|R5/R4パネル|R5/R4 패널
+PIN de 6 números|6-digit PIN|PIN de 6 dígitos|PIN à 6 chiffres|6-stellige PIN|PIN из 6 цифр|6位数字PIN|6桁のPIN|숫자 6자리 PIN
+Liberar modo administrador|Unlock admin mode|Habilitar modo administrador|Déverrouiller le mode administrateur|Admin-Modus freischalten|Открыть режим администратора|解锁管理员模式|管理者モードを解除|관리자 모드 활성화
+Apagar Sala?|Delete Room?|¿Eliminar Sala?|Supprimer la salle ?|Raum löschen?|Удалить комнату?|删除房间？|ルームを削除しますか？|방을 삭제할까요?
+A sala “{name}”, todos os inscritos e o histórico serão apagados permanentemente.|The room “{name}”, all participants and history will be permanently deleted.|La sala “{name}”, todos los inscritos y el historial se eliminarán permanentemente.|La salle « {name} », tous les inscrits et l’historique seront supprimés définitivement.|Der Raum „{name}“, alle Teilnehmer und der Verlauf werden dauerhaft gelöscht.|Комната «{name}», все участники и история будут удалены навсегда.|房间“{name}”、所有报名者及记录将被永久删除。|ルーム「{name}」、すべての参加者と履歴が完全に削除されます。|방 “{name}”, 모든 참가자 및 기록이 영구 삭제됩니다.
+Cancelar|Cancel|Cancelar|Annuler|Abbrechen|Отмена|取消|キャンセル|취소
+Apagando…|Deleting…|Eliminando…|Suppression…|Wird gelöscht…|Удаление…|删除中…|削除中…|삭제 중…
+Apagar definitivamente|Delete permanently|Eliminar permanentemente|Supprimer définitivement|Dauerhaft löschen|Удалить навсегда|永久删除|完全に削除|영구 삭제
+Parabéns|Congratulations|Felicidades|Félicitations|Glückwunsch|Поздравляем|恭喜|おめでとうございます|축하합니다
+você é o condutor de hoje! Escolha seu convidado VIP.|you are today’s conductor! Choose your VIP guest.|¡eres el conductor de hoy! Elige a tu invitado VIP.|vous êtes le conducteur du jour ! Choisissez votre invité VIP.|du bist der heutige Fahrer! Wähle deinen VIP-Gast.|вы водитель на сегодня! Выберите своего VIP-гостя.|你是今日车长！请选择VIP嘉宾。|あなたが今日の車掌です！VIPゲストを選んでください。|오늘의 차장입니다! VIP 게스트를 선택하세요.
+Fechar|Close|Cerrar|Fermer|Schließen|Закрыть|关闭|閉じる|닫기
+Aguardando inscritos|Waiting for participants|Esperando inscritos|En attente d’inscrits|Warten auf Teilnehmer|Ожидание участников|等待报名者|参加者を待っています|참가자 대기 중
+Pausar música|Pause music|Pausar música|Mettre la musique en pause|Musik pausieren|Приостановить музыку|暂停音乐|音楽を一時停止|음악 일시정지
+Ativar música|Play music|Activar música|Activer la musique|Musik abspielen|Включить музыку|播放音乐|音楽を再生|음악 재생
+Brasão da aliança|Alliance crest|Escudo de la alianza|Blason de l’alliance|Allianzwappen|Герб альянса|联盟徽章|同盟の紋章|연맹 문장
+Brasão da aliança AMGD|AMGD alliance crest|Escudo de la alianza AMGD|Blason de l’alliance AMGD|AMGD-Allianzwappen|Герб альянса AMGD|AMGD联盟徽章|AMGD同盟の紋章|AMGD 연맹 문장
+Brasão AMGD Armagedoom com coroa e dois tigres vermelhos|AMGD Armagedoom crest with a crown and two red tigers|Escudo AMGD Armagedoom con una corona y dos tigres rojos|Blason AMGD Armagedoom avec une couronne et deux tigres rouges|AMGD-Armagedoom-Wappen mit Krone und zwei roten Tigern|Герб AMGD Armagedoom с короной и двумя красными тиграми|带皇冠与两只红虎的AMGD Armagedoom徽章|王冠と2頭の赤い虎のAMGD Armagedoom紋章|왕관과 붉은 호랑이 두 마리가 있는 AMGD Armagedoom 문장
+Roleta do Last War cercada por personagens, moedas e gemas|Last War wheel surrounded by characters, coins and gems|Ruleta de Last War rodeada de personajes, monedas y gemas|Roulette Last War entourée de personnages, pièces et gemmes|Last-War-Glücksrad mit Figuren, Münzen und Edelsteinen|Рулетка Last War с персонажами, монетами и самоцветами|被角色、金币和宝石围绕的Last War转盘|キャラクター、コイン、宝石に囲まれたLast Warルーレット|캐릭터, 동전, 보석으로 둘러싸인 Last War 룰렛
+Ferramenta 100% Gratuita para a Comunidade • Proibido uso comercial|100% Free Community Tool • Commercial use prohibited|Herramienta 100% gratuita para la comunidad • Prohibido el uso comercial|Outil communautaire 100 % gratuit • Usage commercial interdit|100 % kostenloses Community-Tool • Kommerzielle Nutzung verboten|100% бесплатный инструмент для сообщества • Коммерческое использование запрещено|100%免费社区工具 • 禁止商业用途|コミュニティ向け完全無料ツール • 商用利用禁止|커뮤니티를 위한 100% 무료 도구 • 상업적 이용 금지
+Ferramenta de Sorteio — Last War|Draw Tool — Last War|Herramienta de Sorteos — Last War|Outil de tirage — Last War|Auslosungstool — Last War|Инструмент розыгрышей — Last War|抽奖工具 — Last War|抽選ツール — Last War|추첨 도구 — Last War
+Desenvolvido por Urek Br (Servidor 2099) • © 2026|Developed by Urek Br (Server 2099) • © 2026|Desarrollado por Urek Br (Servidor 2099) • © 2026|Développé par Urek Br (Serveur 2099) • © 2026|Entwickelt von Urek Br (Server 2099) • © 2026|Разработано Urek Br (Сервер 2099) • © 2026|由Urek Br开发（2099服务器）• © 2026|Urek Br制作（サーバー2099）• © 2026|Urek Br 개발 (서버 2099) • © 2026
+Uso exclusivo e gratuito para a comunidade. Proibida a comercialização.|Exclusively for free community use. Commercialization is prohibited.|Uso exclusivo y gratuito para la comunidad. Prohibida la comercialización.|Usage exclusif et gratuit pour la communauté. Commercialisation interdite.|Ausschließlich zur kostenlosen Community-Nutzung. Vermarktung verboten.|Исключительно для бесплатного использования сообществом. Коммерциализация запрещена.|仅供社区免费使用。禁止商业化。|コミュニティ専用の無料ツールです。商業利用は禁止です。|커뮤니티 전용 무료 도구입니다. 상업화를 금지합니다.
+Trilha Sonora: "You Dropped a Bomb on Me" — The Gap Band (Composição: Charlie Wilson, Ronnie Wilson, Rudy Taylor • © 1982 Mercury Records / Universal Music Group).|Soundtrack: "You Dropped a Bomb on Me" — The Gap Band (Songwriters: Charlie Wilson, Ronnie Wilson, Rudy Taylor • © 1982 Mercury Records / Universal Music Group).|Banda sonora: "You Dropped a Bomb on Me" — The Gap Band (Composición: Charlie Wilson, Ronnie Wilson, Rudy Taylor • © 1982 Mercury Records / Universal Music Group).|Musique : "You Dropped a Bomb on Me" — The Gap Band (Composition : Charlie Wilson, Ronnie Wilson, Rudy Taylor • © 1982 Mercury Records / Universal Music Group).|Musik: "You Dropped a Bomb on Me" — The Gap Band (Komposition: Charlie Wilson, Ronnie Wilson, Rudy Taylor • © 1982 Mercury Records / Universal Music Group).|Музыка: "You Dropped a Bomb on Me" — The Gap Band (Авторы: Charlie Wilson, Ronnie Wilson, Rudy Taylor • © 1982 Mercury Records / Universal Music Group).|背景音乐："You Dropped a Bomb on Me" — The Gap Band（作曲：Charlie Wilson, Ronnie Wilson, Rudy Taylor • © 1982 Mercury Records / Universal Music Group）。|楽曲："You Dropped a Bomb on Me" — The Gap Band（作曲：Charlie Wilson, Ronnie Wilson, Rudy Taylor • © 1982 Mercury Records / Universal Music Group）。|배경 음악: "You Dropped a Bomb on Me" — The Gap Band (작곡: Charlie Wilson, Ronnie Wilson, Rudy Taylor • © 1982 Mercury Records / Universal Music Group).
+Aviso legal: Projeto independente feito por fã, sem vínculo oficial, patrocínio ou endosso de Last War: Survival Game ou de seus desenvolvedores.|Legal notice: Independent fan-made project, with no official affiliation, sponsorship or endorsement from Last War: Survival Game or its developers.|Aviso legal: Proyecto independiente de un fan, sin vínculo oficial, patrocinio ni respaldo de Last War: Survival Game o sus desarrolladores.|Mentions légales : Projet indépendant réalisé par un fan, sans lien officiel, parrainage ni approbation de Last War: Survival Game ou de ses développeurs.|Rechtlicher Hinweis: Unabhängiges Fanprojekt ohne offizielle Verbindung, Sponsoring oder Unterstützung durch Last War: Survival Game oder dessen Entwickler.|Правовая информация: Независимый фан-проект без официальной связи, спонсорства или одобрения Last War: Survival Game или его разработчиков.|法律声明：独立粉丝项目，与Last War: Survival Game及其开发者无官方关联、赞助或认可。|免責事項：ファンによる独立したプロジェクトです。Last War: Survival Gameや開発者との公式な関係、スポンサー契約、承認はありません。|법적 고지: 팬이 제작한 독립 프로젝트로, Last War: Survival Game 또는 개발자와 공식 관계, 후원, 보증이 없습니다.
+Página não encontrada|Page not found|Página no encontrada|Page introuvable|Seite nicht gefunden|Страница не найдена|页面不存在|ページが見つかりません|페이지를 찾을 수 없습니다
+A página que você procura não existe ou foi movida.|The page you are looking for does not exist or has been moved.|La página que buscas no existe o se ha movido.|La page recherchée n’existe pas ou a été déplacée.|Die gesuchte Seite existiert nicht oder wurde verschoben.|Страница не существует или была перемещена.|页面不存在或已移动。|ページが存在しないか移動しました。|페이지가 없거나 이동되었습니다.
+Voltar ao início|Go home|Volver al inicio|Retour à l’accueil|Zur Startseite|На главную|返回首页|ホームに戻る|홈으로 돌아가기
+Esta página não carregou|This page did not load|Esta página no cargó|Cette page n’a pas chargé|Diese Seite wurde nicht geladen|Страница не загрузилась|页面加载失败|ページを読み込めませんでした|페이지를 불러오지 못했습니다
+Algo deu errado. Tente novamente ou volte ao início.|Something went wrong. Try again or go home.|Algo salió mal. Inténtalo de nuevo o vuelve al inicio.|Une erreur est survenue. Réessayez ou revenez à l’accueil.|Ein Fehler ist aufgetreten. Erneut versuchen oder zur Startseite zurückkehren.|Что-то пошло не так. Попробуйте снова или вернитесь на главную.|出现错误。请重试或返回首页。|エラーが発生しました。再試行するかホームに戻ってください。|문제가 발생했습니다. 다시 시도하거나 홈으로 돌아가세요.
+Tentar novamente|Try again|Intentar de nuevo|Réessayer|Erneut versuchen|Попробовать снова|重试|再試行|다시 시도
+Erro inesperado|Unexpected error|Error inesperado|Erreur inattendue|Unerwarteter Fehler|Непредвиденная ошибка|意外错误|予期しないエラー|예기치 않은 오류
+Não foi possível concluir a ação. Tente novamente.|Unable to complete the action. Try again.|No se pudo completar la acción. Inténtalo de nuevo.|Impossible de terminer l’action. Réessayez.|Aktion konnte nicht abgeschlossen werden. Erneut versuchen.|Не удалось выполнить действие. Попробуйте снова.|无法完成操作。请重试。|操作を完了できませんでした。再試行してください。|작업을 완료할 수 없습니다. 다시 시도하세요.
+`;
+export const catalog: Record<string, readonly string[]> = Object.fromEntries(
+  rows.trim().split('\n').map((line) => { const [key, ...values] = line.split('|'); return [key, values]; }),
+);
+export function resolveLocale(preferences: readonly string[]): Locale {
+  for (const preference of preferences) {
+    const base = preference.toLowerCase().split('-')[0];
+    const language = languages.find((item) => item.code.toLowerCase().split('-')[0] === base);
+    if (language) return language.code;
+  }
+  return 'en';
+}
+export function translate(locale: Locale, key: string, values: Record<string, string | number> = {}): string {
+  const index = languages.findIndex((item) => item.code === locale) - 1;
+  const text = locale === 'pt-BR' ? key : catalog[key]?.[index] ?? catalog[key]?.[0] ?? key;
+  return text.replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match));
+}

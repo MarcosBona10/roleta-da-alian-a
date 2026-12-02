@@ -14,3 +14,5 @@
 - [x] Trocar a chamada inicial pela frase solicitada, sem “justos”.
 - [x] Substituir a trilha lofi por PHONK original e verificar reprodução e telas.
 - [x] R4/R5 podem trocar o brasão da sala
+- [ ] Adicionar seletor de idioma e traduzir telas, avisos e controles em nove idiomas.
+- [ ] Verificar troca de idioma, preferência salva e visualização no celular.
