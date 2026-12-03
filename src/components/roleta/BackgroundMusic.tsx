@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Music2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,7 +53,8 @@ export function BackgroundMusic({ children }: { children: ReactNode }) {
 
 export function MusicControl() {
   const { playing, toggle } = useContext(MusicContext);
-  const label = playing ? "Pausar música" : "Ativar música";
+  const { t } = useLocale();
+  const label = playing ? t("Pausar música") : t("Ativar música");
   return <Button type="button" variant="neon" size="icon" className="shrink-0" aria-label={label} title={label} aria-pressed={playing}
     onPointerDown={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} onClick={toggle}>
     {playing ? <Music2 className="text-accent" /> : <VolumeX />}

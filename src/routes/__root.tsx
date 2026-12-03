@@ -1,3 +1,4 @@
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -129,7 +130,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <BackgroundMusic><Outlet /></BackgroundMusic>
+      <LocaleProvider><BackgroundMusic><Outlet /></BackgroundMusic></LocaleProvider>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
   );

@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import confetti from "canvas-confetti";
 import { AnimatePresence, motion } from "framer-motion";
 import { Crown } from "lucide-react";
@@ -5,6 +6,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
 export function WinnerModal({ winner, onClose }: { winner: string | null; onClose: () => void }) {
+  const { t } = useLocale();
   useEffect(() => {
     if (!winner) return;
     const colors = ["#0052D4", "#1E3A8A", "#FF512F", "#F97316", "#FFD166"];
@@ -26,10 +28,10 @@ export function WinnerModal({ winner, onClose }: { winner: string | null; onClos
             <motion.div animate={{ y: [0, -8, 0], rotate: [0, -10, 10, 0] }} transition={{ duration: 1.4, repeat: Infinity }}>
               <Crown className="mx-auto size-14 text-gold" />
             </motion.div>
-            <p className="mt-4 text-lg text-muted-foreground">Parabéns</p>
+            <p className="mt-4 text-lg text-muted-foreground">{t("Parabéns")}</p>
             <p className="font-display text-3xl font-black text-gradient text-glow break-words">{winner}</p>
-            <p className="mt-3 text-xl font-semibold">você é o condutor de hoje! Escolha seu convidado VIP.</p>
-            <Button variant="hero" size="xl" className="mt-6" onClick={onClose}>Fechar</Button>
+            <p className="mt-3 text-xl font-semibold">{t("você é o condutor de hoje! Escolha seu convidado VIP.")}</p>
+            <Button variant="hero" size="xl" className="mt-6" onClick={onClose}>{t("Fechar")}</Button>
           </motion.div>
         </motion.div>
       )}

@@ -35,3 +35,4 @@ use the editor.
 - Active rooms refresh a single PIN-verified snapshot every two seconds instead of public realtime subscriptions, keeping private room data protected across all updates.
 - Per-room crest is stored as a small resized WebP data URL via PIN-checked RPC (admin_brasao) and read via room-password RPC (sala_brasao), fetched separately from the 2s snapshot to keep polling light.
 - Interface translations use a bundled catalog and a root locale provider; browser detection and saved preferences run after hydration to preserve SSR consistency, while player and room state survive language changes.
+- Language selector lives in the shared Header; room help text is translated catalog rows keyed by the Portuguese source text.

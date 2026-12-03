@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { animate, motion, useMotionValue } from "framer-motion";
 import { useEffect, useRef } from "react";
 
@@ -29,6 +30,7 @@ function slicePath(i: number, n: number, r: number) {
 }
 
 export function Wheel({ names, spin, sound, onDone }: { names: string[]; spin: SpinRequest | null; sound: boolean; onDone: (winner: string) => void }) {
+  const { t } = useLocale();
   const rotation = useMotionValue(0);
   const lastSpin = useRef<string | null>(null);
   const display = spin ? spin.names : names;
@@ -73,7 +75,7 @@ export function Wheel({ names, spin, sound, onDone }: { names: string[]; spin: S
         </defs>
         <circle r="148" fill="var(--card)" stroke="url(#gOr)" strokeWidth="4" />
         {display.length === 0 ? (
-          <text textAnchor="middle" dy="5" fill="var(--muted-foreground)" fontSize="14" fontFamily="var(--font-display)">Aguardando inscritos</text>
+          <text textAnchor="middle" dy="5" fill="var(--muted-foreground)" fontSize="14" fontFamily="var(--font-display)">{t("Aguardando inscritos")}</text>
         ) : (
           display.map((name, i) => {
             const mid = ((i + 0.5) / n) * 360;
