@@ -36,3 +36,7 @@ use the editor.
 - Per-room crest is stored as a small resized WebP data URL via PIN-checked RPC (admin_brasao) and read via room-password RPC (sala_brasao), fetched separately from the 2s snapshot to keep polling light.
 - Interface translations use a bundled catalog and a root locale provider; browser detection and saved preferences run after hydration to preserve SSR consistency, while player and room state survive language changes.
 - Language selector lives in the shared Header; room help text is translated catalog rows keyed by the Portuguese source text.
+
+- Participant ranks are display-only data; all administrative mutations still verify the PIN server-side to prevent self-declared ranks granting access.
+- Room-scoped nickname removal timeouts are checked under the alliance row lock in insert RPCs; PIN-verified manual insertion clears them atomically to prevent concurrent rejoin bypasses.
+- Store the winner rank in history at draw time and carry slice ranks in the spin snapshot so labels survive participant changes.

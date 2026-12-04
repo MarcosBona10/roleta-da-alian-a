@@ -6,7 +6,6 @@ const steps = [
   "O R4/R5 cria a sala e compartilha o link e a senha da sala com a aliança.",
   "Cada membro entra com a senha e inscreve seu nickname do jogo (até 100 por roleta).",
   "O R4/R5 gira a roleta e todos assistem ao vivo; todos os inscritos participam, mesmo offline.",
-  "Quem for sorteado fica fora por 5 minutos e depois volta a concorrer normalmente.",
   "O sorteado escolhe o convidado VIP, que o R4/R5 registra no Histórico de Condutores.",
 ];
 

@@ -21,6 +21,7 @@ export type Database = {
           pin_hash: string
           room_hash: string | null
         }
+        ComputedFields: never
         Insert: {
           alianca_id: string
           master_hash?: string | null
@@ -57,6 +58,7 @@ export type Database = {
           spin_index: number | null
           spin_winner: string | null
         }
+        ComputedFields: never
         Insert: {
           brasao?: string | null
           created_at?: string
@@ -90,13 +92,16 @@ export type Database = {
           alianca_id: string
           id: string
           nickname: string
+          patente: string | null
           sorteado_em: string
           vip: string | null
         }
+        ComputedFields: never
         Insert: {
           alianca_id: string
           id?: string
           nickname: string
+          patente?: string | null
           sorteado_em?: string
           vip?: string | null
         }
@@ -104,6 +109,7 @@ export type Database = {
           alianca_id?: string
           id?: string
           nickname?: string
+          patente?: string | null
           sorteado_em?: string
           vip?: string | null
         }
@@ -117,24 +123,55 @@ export type Database = {
           },
         ]
       }
+      participante_bloqueios: {
+        Row: {
+          alianca_id: string
+          bloqueado_ate: string
+          nickname_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          alianca_id: string
+          bloqueado_ate: string
+          nickname_key: string
+        }
+        Update: {
+          alianca_id?: string
+          bloqueado_ate?: string
+          nickname_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "participante_bloqueios_alianca_id_fkey"
+            columns: ["alianca_id"]
+            isOneToOne: false
+            referencedRelation: "aliancas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       participantes: {
         Row: {
           alianca_id: string
           created_at: string
           id: string
           nickname: string
+          patente: string | null
         }
+        ComputedFields: never
         Insert: {
           alianca_id: string
           created_at?: string
           id?: string
           nickname: string
+          patente?: string | null
         }
         Update: {
           alianca_id?: string
           created_at?: string
           id?: string
           nickname?: string
+          patente?: string | null
         }
         Relationships: [
           {
@@ -168,6 +205,10 @@ export type Database = {
       acessar_sala: { Args: { _pin: string; _slug: string }; Returns: Json }
       admin_adicionar: {
         Args: { _nick: string; _pin: string; _slug: string }
+        Returns: undefined
+      }
+      admin_adicionar_com_patente: {
+        Args: { _nick: string; _patente: string; _pin: string; _slug: string }
         Returns: undefined
       }
       admin_apagar: {
@@ -218,13 +259,17 @@ export type Database = {
         Returns: string
       }
       listar_salas: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           nome: string
           slug: string
         }[]
       }
       participar: { Args: { _nick: string; _slug: string }; Returns: undefined }
+      participar_com_patente: {
+        Args: { _nick: string; _patente: string; _senha: string; _slug: string }
+        Returns: undefined
+      }
       participar_sala: {
         Args: { _nick: string; _senha: string; _slug: string }
         Returns: undefined

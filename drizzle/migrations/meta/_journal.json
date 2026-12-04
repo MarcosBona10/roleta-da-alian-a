@@ -50,6 +50,13 @@
       "when": 1796086734525,
       "tag": "0006_brasao_sala",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796352914169,
+      "tag": "0007_participant_ranks_and_removal_timeout",
+      "breakpoints": true
     }
   ]
 }

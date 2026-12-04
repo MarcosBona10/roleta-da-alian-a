@@ -18,3 +18,9 @@
 - [x] Verificar troca de idioma, preferência salva e visualização no celular.
 - [x] Janela “Como funciona” na sala com passo a passo e permissões.
 - [ ] Estruturar README para o GitHub.
+
+- [ ] Patentes R1–R5 no cadastro, lista, roleta, vencedor e histórico.
+- [ ] Bloqueio por uma hora após remoção, com reinserção administrativa permitida.
+- [x] Aviso de credenciais no topo com ícone de atenção.
+- [ ] Ocultar divulgação do intervalo interno em todos os idiomas.
+- [ ] Verificar os ajustes com cadastro e remoção reais.

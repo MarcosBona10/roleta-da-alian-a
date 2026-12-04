@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Header } from "@/components/roleta/Header";
@@ -16,7 +17,7 @@ import { Mascot, type MascotState } from "@/components/roleta/Mascot";
 import { Wheel, type SpinRequest } from "@/components/roleta/Wheel";
 import { WinnerModal } from "@/components/roleta/WinnerModal";
 import { errMsg } from "@/lib/slug";
-import { accessRoom, changeAdminPin, deleteRoom, isAdminPin, joinRoom, MAX_PARTICIPANTES, roomInfo, roomCrest, setRoomCrest, fileToCrest, setRegistrations, setVip, verifyAdmin } from "@/lib/rooms";
+import { accessRoom, addParticipant, patentes, type Patente, changeAdminPin, deleteRoom, isAdminPin, joinRoom, MAX_PARTICIPANTES, roomInfo, roomCrest, setRoomCrest, fileToCrest, setRegistrations, setVip, verifyAdmin } from "@/lib/rooms";
 
 export const Route = createFileRoute("/alianca/$slug")({
   loader: async ({ params }) => {
@@ -107,7 +108,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
       await setRoomCrest(slug, adminPin, file ? await fileToCrest(file) : null);
       void qc.invalidateQueries({ queryKey: ["brasao", slug] });
       toast.success(file ? t("Brasão atualizado") : t("Brasão padrão restaurado"));
-    } catch (err) { toast.error(errMsg(err)); }
+    } catch (err) { toast.error(t(errMsg(err))); }
   }
   const alianca = snapshot?.alianca;
   const participantes = snapshot?.participantes ?? [];
@@ -143,17 +144,17 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
       await changeAdminPin(slug, mestra, novoPin);
       sessionStorage.setItem(`admin:${slug}`, novoPin); setAdminPin(novoPin);
       setNovoPin(""); toast.success(t("PIN R4/R5 alterado. Informe o novo PIN aos R4."));
-    } catch (err) { toast.error(errMsg(err)); }
+    } catch (err) { toast.error(t(errMsg(err))); }
   }
   async function toggleInscricoes(v: boolean) {
     if (!adminPin) return;
     try { await setRegistrations(slug, adminPin, v); void qc.invalidateQueries({ queryKey: roomKey }); toast.success(v ? t("Inscrições abertas") : t("Inscrições fechadas")); }
-    catch (err) { toast.error(errMsg(err)); }
+    catch (err) { toast.error(t(errMsg(err))); }
   }
   async function salvarVip(id: string) {
     if (!adminPin) return;
     try { await setVip(slug, adminPin, id, vipDraft[id] ?? ""); void qc.invalidateQueries({ queryKey: roomKey }); toast.success(t("Convidado VIP registrado")); }
-    catch (err) { toast.error(errMsg(err)); }
+    catch (err) { toast.error(t(errMsg(err))); }
   }
   useEffect(() => { if (error) { toast.error(t("Sala indisponível. Valide o acesso novamente.")); onExit(); } }, [error, onExit]);
   async function apagar() {
@@ -165,11 +166,12 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
       await qc.invalidateQueries({ queryKey: ["salas"] });
       toast.success(t("Sala apagada"));
       await navigate({ to: "/" });
-    } catch (e) { toast.error(errMsg(e)); }
+    } catch (e) { toast.error(t(errMsg(e))); }
     finally { setDeleting(false); }
   }
   const [spin, setSpin] = useState<SpinRequest | null>(null);
   const [mascot, setMascot] = useState<MascotState>("idle");
+  const [winnerRank, setWinnerRank] = useState<string | null>(null);
   const [winner, setWinner] = useState<string | null>(null);
   const [sound, setSound] = useState(true);
   const [revealed, setRevealed] = useState<string | null | undefined>(undefined);
@@ -194,31 +196,34 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
     }
     if (!recent) { setRevealed(alianca.spin_id); return; }
     setMascot("spinning");
-    setSpin({ id: alianca.spin_id, index: alianca.spin_index ?? 0, names });
+    const ranks = names.map((name) => partsRef.current.find((p) => p.nickname === name)?.patente ?? histRef.current.find((h) => h.nickname === name)?.patente ?? null);
+    setSpin({ id: alianca.spin_id, index: alianca.spin_index ?? 0, names, ranks });
   }, [alianca]);
 
   const onDone = useCallback((w: string) => {
     setMascot("winner");
     setWinner(w);
+    setWinnerRank(partsRef.current.find((p) => p.nickname === w)?.patente ?? histRef.current.find((h) => h.nickname === w)?.patente ?? null);
     setRevealed(seenSpin.current);
   }, []);
 
   const [nick, setNick] = useState("");
+  const [patente, setPatente] = useState<Patente | "">("");
   async function participar(e: FormEvent) {
     e.preventDefault();
     const n = nick.trim();
+    if (!patente) return void toast.error(t("Selecione sua patente"));
     if (n.length < 2) return void toast.error(t("Digite seu nickname (mín. 2 caracteres)"));
     if (participantes.some((p) => p.nickname.toLowerCase() === n.toLowerCase())) return void toast.error(t("Esse nickname já está inscrito"));
     if (participantes.length >= MAX_PARTICIPANTES) return void toast.error(t("A roleta está cheia (máximo 100 nicknames)"));
     if (!adminPin && !abertas) return void toast.error(t("As inscrições estão fechadas"));
     try {
       if (adminPin) {
-        const { error } = await supabase.rpc("admin_adicionar", { _slug: slug, _pin: adminPin, _nick: n });
-        if (error) throw error;
-      } else await joinRoom(slug, pin, n);
-    } catch (err) { return void toast.error(errMsg(err)); }
+        await addParticipant(slug, adminPin, n, patente);
+      } else await joinRoom(slug, pin, n, patente);
+    } catch (err) { return void toast.error(t(errMsg(err))); }
     toast.success(t("{nick} inscrito!", { nick: n }));
-    setNick("");
+    setNick(""); setPatente("");
     qc.invalidateQueries({ queryKey: roomKey });
   }
 
@@ -227,21 +232,21 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
     if (fn === "admin_girar" && historico[0] && new Date(historico[0].sorteado_em).toDateString() === new Date().toDateString()
       && !confirm(t("{nick} já é o condutor de hoje. Sortear outro condutor (somente se ele não ficou online)?", { nick: historico[0].nickname }))) return;
     const { error } = await supabase.rpc(fn, { _slug: slug, _pin: adminPin });
-    if (error) return void toast.error(errMsg(error));
+    if (error) return void toast.error(t(errMsg(error)));
     void qc.invalidateQueries({ queryKey: roomKey });
     if (msg) toast.success(msg);
   }
   async function redefinirHistorico() {
     if (!adminPin || !confirm(t("Redefinir todo o Histórico de Condutores? Isso não pode ser desfeito."))) return;
     const { error } = await supabase.rpc("admin_redefinir_historico", { _slug: slug, _pin: adminPin });
-    if (error) return void toast.error(errMsg(error));
+    if (error) return void toast.error(t(errMsg(error)));
     void qc.invalidateQueries({ queryKey: roomKey });
     toast.success(t("Histórico redefinido"));
   }
   async function remover(id: string) {
     if (!adminPin) return;
     const { error } = await supabase.rpc("admin_remover", { _slug: slug, _pin: adminPin, _participante: id });
-    if (error) toast.error(errMsg(error));
+    if (error) toast.error(t(errMsg(error)));
     else void qc.invalidateQueries({ queryKey: roomKey });
   }
 
@@ -275,7 +280,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
             <div className="flex items-end justify-center gap-2">
               <div className="hidden shrink-0 sm:block"><Mascot state={mascot} src={brasao} /></div>
               <div className="w-full max-w-[420px]">
-                <Wheel names={participantes.map((p) => p.nickname)} spin={spin} sound={sound} onDone={onDone} />
+                <Wheel names={participantes.map((p) => p.nickname)} ranks={participantes.map((p) => p.patente)} spin={spin} sound={sound} onDone={onDone} />
               </div>
             </div>
             <div className="mt-2 flex justify-center sm:hidden"><Mascot state={mascot} src={brasao} /></div>
@@ -307,8 +312,13 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
               <label className="font-display text-sm font-bold uppercase">{adminPin ? t("Adicionar nickname") : t("Nickname no Jogo")}</label>
               {!abertas && <p className="mt-2 flex items-center gap-1 text-sm text-accent"><Lock className="size-4" /> {adminPin ? t("Inscrições fechadas para membros") : t("Inscrições fechadas")}</p>}
               {participantes.length >= MAX_PARTICIPANTES && <p className="mt-2 text-sm text-accent">{t("Roleta cheia: {count} nicknames.", { count: MAX_PARTICIPANTES })}</p>}
+              <label className="mt-3 block text-sm text-muted-foreground" htmlFor="participant-rank">{t("Patente")}</label>
+              <Select value={patente} onValueChange={(value) => { const rank = patentes.find((r) => r === value); if (rank) setPatente(rank); }} disabled={!adminPin && !abertas}>
+                <SelectTrigger id="participant-rank" className="mt-1 h-11" aria-label={t("Patente")}><SelectValue placeholder={t("Selecione sua patente")} /></SelectTrigger>
+                <SelectContent>{patentes.map((rank) => <SelectItem key={rank} value={rank}>{rank}</SelectItem>)}</SelectContent>
+              </Select>
               <div className="mt-3 flex gap-2">
-                <Input value={nick} onChange={(e) => setNick(e.target.value)} maxLength={24} placeholder={t("Seu nick")} disabled={!adminPin && !abertas} className="h-12 text-base" />
+                <Input aria-label={t("Nickname no Jogo")} value={nick} onChange={(e) => setNick(e.target.value)} maxLength={24} placeholder={t("Seu nick")} disabled={!adminPin && !abertas} className="h-12 text-base" />
                 <Button type="submit" variant="hero" className="h-12" disabled={(!adminPin && !abertas) || participantes.length >= MAX_PARTICIPANTES}>{adminPin ? <Plus /> : t("Participar")}</Button>
               </div>
             </form>
@@ -328,7 +338,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
                 <tbody>
                   {histShown.map((h, i) => (
                     <tr key={h.id} className="border-t border-border/60">
-                      <td className={`py-2 font-bold ${i === 0 ? "text-accent" : ""}`}>{i === 0 && "👑 "}{h.nickname}</td>
+                      <td className={`py-2 font-bold ${i === 0 ? "text-accent" : ""}`}>{i === 0 && "👑 "}{h.nickname}<span className="block text-xs text-muted-foreground">{h.patente ?? "—"}</span></td>
                       <td className="py-2">{adminPin ? (
                         <form className="flex min-w-44 gap-1" onSubmit={(e) => { e.preventDefault(); void salvarVip(h.id); }}>
                           <Input value={vipDraft[h.id] ?? h.vip ?? ""} onChange={(e) => setVipDraft((d) => ({ ...d, [h.id]: e.target.value }))} maxLength={24} placeholder={t("Nick do VIP")} className="h-9" />
@@ -352,7 +362,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
                 {participantes.map((p, i) => (
                   <li key={p.id} className="flex items-center gap-2 rounded-lg bg-muted/60 px-3 py-1.5 text-base font-semibold">
                     <span className={`size-2 rounded-full ${i % 2 ? "bg-accent" : "bg-primary"}`} />
-                    <span className="truncate">{p.nickname}</span>
+                    <span className="min-w-0"><span className="block truncate">{p.nickname}</span><span className="block text-xs text-muted-foreground">{p.patente ?? "—"}</span></span>
                     {adminPin && !spinning && (
                       <Button type="button" variant="ghost" size="icon" className="ml-auto size-7 text-muted-foreground hover:text-destructive" aria-label={t("Remover {nick}", { nick: p.nickname })} onClick={() => remover(p.id)}><X className="size-4" /></Button>
                     )}
@@ -393,7 +403,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
         </DialogContent>
       </Dialog>
       <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
-      <WinnerModal winner={winner} onClose={() => { setWinner(null); setMascot("idle"); setSpin(null); }} />
+      <WinnerModal winner={winner} rank={winnerRank} onClose={() => { setWinner(null); setMascot("idle"); setSpin(null); }} />
     </div>
   );
 }

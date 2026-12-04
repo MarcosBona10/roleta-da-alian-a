@@ -2,6 +2,9 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 
 export const MAX_PARTICIPANTES = 100;
+export const patentes = ["R1", "R2", "R3", "R4", "R5"] as const;
+export type Patente = typeof patentes[number];
+const patenteSchema = z.enum(patentes).nullable().default(null);
 
 const snapshotSchema = z.object({
   alianca: z.object({
@@ -10,8 +13,8 @@ const snapshotSchema = z.object({
     spin_count: z.number().nullable(), spin_index: z.number().nullable(), spin_winner: z.string().nullable(),
     inscricoes_abertas: z.boolean(),
   }),
-  participantes: z.array(z.object({ id: z.string(), nickname: z.string(), created_at: z.string() })),
-  historico: z.array(z.object({ id: z.string(), nickname: z.string(), sorteado_em: z.string(), vip: z.string().nullable() })),
+  participantes: z.array(z.object({ id: z.string(), nickname: z.string(), patente: patenteSchema, created_at: z.string() })),
+  historico: z.array(z.object({ id: z.string(), nickname: z.string(), patente: patenteSchema, sorteado_em: z.string(), vip: z.string().nullable() })),
 });
 export type RoomSnapshot = z.infer<typeof snapshotSchema>;
 
@@ -38,8 +41,10 @@ export const createRoom = (nome: string, slug: string, senha: string, pin: strin
 export async function accessRoom(slug: string, senha: string) {
   return snapshotSchema.parse(await call("acessar_sala", { _slug: slug, _pin: senha }));
 }
-export const joinRoom = (slug: string, senha: string, nick: string) =>
-  call<void>("participar_sala", { _slug: slug, _senha: senha, _nick: nick });
+export const joinRoom = (slug: string, senha: string, nick: string, patente: Patente) =>
+  call<void>("participar_com_patente", { _slug: slug, _senha: senha, _nick: nick, _patente: patente });
+export const addParticipant = (slug: string, pin: string, nick: string, patente: Patente) =>
+  call<void>("admin_adicionar_com_patente", { _slug: slug, _pin: pin, _nick: nick, _patente: patente });
 export const verifyAdmin = (slug: string, pin: string) => call<boolean>("admin_verificar", { _slug: slug, _pin: pin });
 export const setRegistrations = (slug: string, pin: string, abertas: boolean) =>
   call<void>("admin_inscricoes", { _slug: slug, _pin: pin, _abertas: abertas });
@@ -58,6 +63,9 @@ export async function fileToCrest(file: File): Promise<string> {
   const k = Math.min(1, 320 / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  const context = c.getContext("2d");
+  if (!context) { bmp.close(); throw new Error("Não foi possível processar a imagem"); }
+  context.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
   return c.toDataURL("image/webp", 0.85);
 }

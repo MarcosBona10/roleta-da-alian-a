@@ -2,7 +2,7 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { animate, motion, useMotionValue } from "framer-motion";
 import { useEffect, useRef } from "react";
 
-export type SpinRequest = { id: string; index: number; names: string[] };
+export type SpinRequest = { id: string; index: number; names: string[]; ranks: (string | null)[] };
 
 let audioCtx: AudioContext | null = null;
 function tick() {
@@ -29,11 +29,12 @@ function slicePath(i: number, n: number, r: number) {
   return `M0 0 L${r * Math.cos(a0)} ${r * Math.sin(a0)} A${r} ${r} 0 ${large} 1 ${r * Math.cos(a1)} ${r * Math.sin(a1)} Z`;
 }
 
-export function Wheel({ names, spin, sound, onDone }: { names: string[]; spin: SpinRequest | null; sound: boolean; onDone: (winner: string) => void }) {
+export function Wheel({ names, ranks, spin, sound, onDone }: { names: string[]; ranks: (string | null)[]; spin: SpinRequest | null; sound: boolean; onDone: (winner: string) => void }) {
   const { t } = useLocale();
   const rotation = useMotionValue(0);
   const lastSpin = useRef<string | null>(null);
   const display = spin ? spin.names : names;
+  const displayRanks = spin ? spin.ranks : ranks;
   const n = Math.max(display.length, 1);
 
   useEffect(() => {
@@ -84,7 +85,7 @@ export function Wheel({ names, spin, sound, onDone }: { names: string[]; spin: S
               <g key={`${name}-${i}`}>
                 <path d={slicePath(i, n, R)} fill={i % 2 === 0 ? "url(#gBlue)" : "url(#gOr)"} stroke="var(--background)" strokeWidth="1.5" />
                 <g transform={`rotate(${mid - 90})`}>
-                  <text x={R - 10} textAnchor="end" dy="4" fontSize={fs} fontWeight="700" fill="var(--wheel-label)" stroke="var(--wheel-label-outline)" strokeWidth="0.7" paintOrder="stroke fill" strokeLinejoin="round" fontFamily="var(--font-sans)">
+                  <text x={R - 10} textAnchor="end" dy="-1" fontSize={fs} fontWeight="700" fill="var(--wheel-label)" stroke="var(--wheel-label-outline)" strokeWidth="0.7" paintOrder="stroke fill" strokeLinejoin="round" fontFamily="var(--font-sans)">
                     {name.length > 14 ? name.slice(0, 13) + "…" : name}
                   </text>
                 </g>

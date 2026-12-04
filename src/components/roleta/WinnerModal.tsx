@@ -5,7 +5,7 @@ import { Crown } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
-export function WinnerModal({ winner, onClose }: { winner: string | null; onClose: () => void }) {
+export function WinnerModal({ winner, rank, onClose }: { winner: string | null; rank: string | null; onClose: () => void }) {
   const { t } = useLocale();
   useEffect(() => {
     if (!winner) return;

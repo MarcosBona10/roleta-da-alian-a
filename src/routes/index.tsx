@@ -1,7 +1,7 @@
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { DoorOpen, Lock, ShieldPlus } from "lucide-react";
+import { DoorOpen, Lock, ShieldPlus, TriangleAlert } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Crie uma sala de sorteio para sua aliança e administre a roleta com transparência. Grátis para a comunidade." },
       { property: "og:title", content: "Roleta da Aliança — Sorteios R4/R5" },
       { property: "og:description", content: "Sala exclusiva por aliança, roleta ao vivo e histórico transparente. 100% gratuito." },
+      { property: "og:image", content: heroArt.url },
+      { name: "twitter:image", content: heroArt.url },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -101,6 +103,7 @@ function Home() {
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <form onSubmit={criar} className="border-gradient rounded-2xl p-6 shadow-glow-blue">
             <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase"><ShieldPlus className="text-accent" /> {t("Criar Sala da Aliança")}</h2>
+            <p role="note" className="mt-3 flex items-start gap-2 text-sm text-accent"><TriangleAlert className="mt-0.5 size-5 shrink-0" /><span>{t("Guarde as três credenciais. A chave mestra é só do R5 e não pode ser recuperada.")}</span></p>
             <label className={label}>{t("Nome/Tag da Aliança")}</label>
             <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="AmGD #2099" maxLength={40} className="mt-1 h-12 text-base" />
             {slug && <p className="mt-1 text-xs text-muted-foreground">Link: /alianca/<span className="text-accent">{slug}</span></p>}
@@ -110,7 +113,6 @@ function Home() {
             <Input type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} maxLength={6} autoComplete="new-password" placeholder="••••••" className="mt-1 h-12 text-base" />
             <label className={label}>{t("Chave Mestra R5 — troca o PIN e apaga a sala")}</label>
             <Input type="password" value={mestra} onChange={(e) => setMestra(e.target.value.replace(/\s/g, ""))} maxLength={32} autoComplete="new-password" placeholder={t("Mínimo 6 caracteres")} className="mt-1 h-12 text-base" />
-            <p className="mt-2 text-xs text-muted-foreground">{t("Guarde as três credenciais. A chave mestra é só do R5 e não pode ser recuperada.")}</p>
             <Button type="submit" variant="hero" size="xl" className="mt-6 w-full" disabled={busy}>{busy ? t("Criando…") : t("Criar sala")}</Button>
           </form>
 
