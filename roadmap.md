@@ -27,3 +27,4 @@
 - [x] Relógio compacto UTC/Local na sala e verificação em computador/celular.
 - [x] Roleta azul/preta/laranja com nicknames brancos e contorno preto.
 - [x] Pulsos suaves em Como funciona, Girar roleta, relógio e inscrições abertas.
+- [ ] Visor digital ampliado Servidor (UTC−2)/Seu horário ao lado do título da sala, com teste em computador/celular.

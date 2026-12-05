@@ -7,6 +7,8 @@ export const languages = [
 ] as const;
 export type Locale = typeof languages[number]['code'];
 const rows = `
+Servidor|Server|Servidor|Serveur|Server|Сервер|服务器|サーバー|서버
+Seu horário|Your time|Tu hora|Votre heure|Deine Uhrzeit|Ваше время|您的时间|現在地の時刻|내 시간
 Local|Local|Local|Local|Lokal|Местное|本地|現地|현지
 Horário UTC|UTC time|Hora UTC|Heure UTC|UTC-Zeit|Время UTC|UTC时间|UTC時刻|UTC 시간
 Patente|Rank|Rango|Rang|Rang|Ранг|军阶|ランク|계급

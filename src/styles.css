@@ -104,6 +104,9 @@
   --wheel-dark-deep: oklch(0.06 0 0);
   --shadow-pulse-orange: 0 0 16px 1px color-mix(in oklab, var(--accent) 50%, transparent);
   --shadow-pulse-blue: 0 0 12px 0 color-mix(in oklab, var(--primary) 50%, transparent);
+  --clock-server: oklch(0.8 0.12 250);
+  --clock-panel: linear-gradient(180deg, var(--muted), var(--background));
+  --shadow-clock: inset 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent), 0 3px 12px color-mix(in oklab, var(--background) 70%, transparent);
   --destructive: oklch(0.62 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
   --border: oklch(0.32 0.06 262);
@@ -150,6 +153,9 @@
   text-shadow: 0 0 18px color-mix(in oklab, var(--accent) 60%, transparent);
 }
 
+.room-clock { background: var(--clock-panel); box-shadow: var(--shadow-clock); }
+.room-clock-server { color: var(--clock-server); text-shadow: 0 0 12px color-mix(in oklab, var(--clock-server) 30%, transparent); }
+.room-clock-local { color: var(--accent); text-shadow: 0 0 12px color-mix(in oklab, var(--accent) 25%, transparent); }
 .neon-pulse { animation: neon-pulse 3s ease-in-out infinite; }
 .neon-pulse-blue { animation: neon-pulse-blue 3.5s ease-in-out infinite; }
 .clock-pulse { animation: clock-pulse 3s ease-in-out infinite; }

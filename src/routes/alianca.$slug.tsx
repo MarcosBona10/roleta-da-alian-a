@@ -262,12 +262,12 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
       <Header right={<Button variant="neon" size="sm" onClick={() => { qc.removeQueries({ queryKey: ["sala", slug] }); onExit(); }}><LogOut /> {t("Sair da sala")}</Button>} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3">
+            <div className="min-w-0">
               <p className="text-sm uppercase text-muted-foreground">{t("Sala da aliança")}</p>
-              <RoomClock />
+              <h1 className="break-words font-display text-2xl font-black uppercase text-gradient sm:text-4xl">{alianca?.nome ?? "…"}</h1>
             </div>
-            <h1 className="font-display text-2xl font-black uppercase text-gradient sm:text-4xl">{alianca?.nome ?? "…"}</h1>
+            <RoomClock />
           </div>
           <div className="flex flex-wrap gap-2">
             {adminPin

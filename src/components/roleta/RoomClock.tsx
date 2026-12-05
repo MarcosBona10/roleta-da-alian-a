@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Globe2, MapPin } from "lucide-react";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { formatRoomTimes } from "@/lib/room-clock";
 
 export function RoomClock() {
   const { locale, t } = useLocale();
@@ -14,24 +15,25 @@ export function RoomClock() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const options: Intl.DateTimeFormatOptions = {
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
-    numberingSystem: "latn",
-  };
-  const utc = now ? new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(now) : "--:--:--";
-  const local = now ? new Intl.DateTimeFormat(locale, options).format(now) : "--:--:--";
+  const times = now && zone ? formatRoomTimes(now, locale, zone) : { server: "--:--:--", local: "--:--:--" };
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold" aria-live="off">
-      <span className="flex items-center gap-1.5 text-foreground" title={t("Horário UTC")}>
-        <span className="clock-pulse size-1.5 rounded-full bg-accent" aria-hidden="true" />
-        <Globe2 className="size-3.5 text-primary" aria-hidden="true" />
-        UTC <time className="inline-block w-[8ch] font-mono tabular-nums">{utc}</time>
-      </span>
-      <span className="flex items-center gap-1.5 text-muted-foreground" title={zone}>
-        <MapPin className="size-3.5 text-accent" aria-hidden="true" />
-        {t("Local")} <time className="inline-block w-[8ch] font-mono tabular-nums">{local}</time>
-      </span>
+    <div className="room-clock grid shrink-0 grid-cols-2 overflow-hidden rounded-lg border border-border" aria-live="off">
+      <div className="min-w-0 px-3 py-2.5 sm:px-4" title={`${t("Servidor")} (UTC−2)`}>
+        <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase text-muted-foreground">
+          <span className="clock-pulse size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+          <Globe2 className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+          <span>{t("Servidor")} <span className="text-[10px]">UTC−2</span></span>
+        </div>
+        <time className="room-clock-server block w-[8ch] font-mono text-2xl font-bold tabular-nums sm:text-3xl">{times.server}</time>
+      </div>
+      <div className="min-w-0 border-l border-border px-3 py-2.5 sm:px-4" title={zone}>
+        <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase text-muted-foreground">
+          <MapPin className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+          <span>{t("Seu horário")}</span>
+        </div>
+        <time className="room-clock-local block w-[8ch] font-mono text-2xl font-bold tabular-nums sm:text-3xl">{times.local}</time>
+      </div>
     </div>
   );
 }
