@@ -7,6 +7,8 @@ export const languages = [
 ] as const;
 export type Locale = typeof languages[number]['code'];
 const rows = `
+Local|Local|Local|Local|Lokal|Местное|本地|現地|현지
+Horário UTC|UTC time|Hora UTC|Heure UTC|UTC-Zeit|Время UTC|UTC时间|UTC時刻|UTC 시간
 Patente|Rank|Rango|Rang|Rang|Ранг|军阶|ランク|계급
 Selecione sua patente|Select your rank|Selecciona tu rango|Sélectionnez votre rang|Wähle deinen Rang|Выберите свой ранг|请选择军阶|ランクを選択|계급을 선택하세요
 Reinscrição temporariamente indisponível. Procure o R4/R5.|Rejoining is temporarily unavailable. Contact R4/R5.|La reinscripción no está disponible temporalmente. Contacta al R4/R5.|Réinscription temporairement indisponible. Contactez le R4/R5.|Erneute Anmeldung vorübergehend nicht verfügbar. Wende dich an R4/R5.|Повторная регистрация временно недоступна. Свяжитесь с R4/R5.|暂时无法重新报名，请联系R4/R5。|再登録は一時的に利用できません。R4/R5に連絡してください。|재등록이 일시적으로 불가능합니다. R4/R5에게 문의하세요.

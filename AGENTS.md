@@ -40,3 +40,4 @@ use the editor.
 - Participant ranks are display-only data; all administrative mutations still verify the PIN server-side to prevent self-declared ranks granting access.
 - Room-scoped nickname removal timeouts are checked under the alliance row lock in insert RPCs; PIN-verified manual insertion clears them atomically to prevent concurrent rejoin bypasses.
 - Store the winner rank in history at draw time and carry slice ranks in the spin snapshot so labels survive participant changes.
+- Room clocks initialize after hydration and format one shared instant in UTC and the browser time zone; neon pulses use semantic CSS tokens and honor reduced motion.

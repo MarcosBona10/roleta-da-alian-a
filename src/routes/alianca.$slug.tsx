@@ -1,5 +1,6 @@
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { HelpDialog } from "@/components/roleta/HelpDialog";
+import { RoomClock } from "@/components/roleta/RoomClock";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleHelp, Copy, History, ImagePlus, KeyRound, Lock, LockOpen, LogOut, Plus, RotateCcw, RotateCw, Shield, ShieldOff, Star, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
@@ -262,7 +263,10 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm uppercase tracking-widest text-muted-foreground">{t("Sala da aliança")}</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="text-sm uppercase text-muted-foreground">{t("Sala da aliança")}</p>
+              <RoomClock />
+            </div>
             <h1 className="font-display text-2xl font-black uppercase text-gradient sm:text-4xl">{alianca?.nome ?? "…"}</h1>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -270,7 +274,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
               ? <Button variant="hero" size="sm" onClick={sairAdmin}><ShieldOff /> {t("Sair do modo R5/R4")}</Button>
               : <Button variant="hero" size="sm" onClick={() => setAdminOpen(true)}><Shield /> R5/R4</Button>}
             <Button variant="neon" size="sm" onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success(t("Link copiado!")); }}><Copy /> {t("Copiar link")}</Button>
-            <Button variant="neon" size="sm" onClick={() => setHelpOpen(true)}><CircleHelp /> {t("Como funciona")}</Button>
+            <Button variant="neon" size="sm" className={helpOpen ? "" : "neon-pulse"} onClick={() => setHelpOpen(true)}><CircleHelp /> {t("Como funciona")}</Button>
             <Button variant="neon" size="icon" aria-label={t("Som")} onClick={() => setSound((s) => !s)}>{sound ? <Volume2 /> : <VolumeX />}</Button>
           </div>
         </div>
@@ -286,7 +290,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
             <div className="mt-2 flex justify-center sm:hidden"><Mascot state={mascot} src={brasao} /></div>
             {adminPin && (
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-                <Button variant="hero" size="xl" disabled={spinning || participantes.length < 2} onClick={() => adminCall("admin_girar")}>
+                <Button variant="hero" size="xl" className={!spinning && participantes.length >= 2 ? "neon-pulse" : ""} disabled={spinning || participantes.length < 2} onClick={() => adminCall("admin_girar")}>
                   <RotateCw className={spinning ? "animate-spin" : ""} /> {t("Girar roleta")}
                 </Button>
                 <Button variant="outline" size="xl" disabled={spinning || participantes.length === 0}
@@ -298,7 +302,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
                   <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { void trocarBrasao(e.target.files?.[0] ?? null); e.target.value = ""; }} />
                 </label>
                 {brasao && <Button variant="ghost" size="sm" onClick={() => trocarBrasao(null)}>{t("Restaurar padrão")}</Button>}
-                <label className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 font-semibold">
+                <label className={`flex items-center gap-2 rounded-lg border border-border px-3 py-2 font-semibold ${abertas && !spinning ? "neon-pulse-blue" : ""}`}>
                   <Switch checked={abertas} onCheckedChange={toggleInscricoes} disabled={spinning} />
                   {abertas ? <><LockOpen className="size-4 text-primary" /> {t("Inscrições abertas")}</> : <><Lock className="size-4 text-accent" /> {t("Inscrições fechadas")}</>}
                 </label>

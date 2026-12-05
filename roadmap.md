@@ -24,3 +24,6 @@
 - [x] Aviso de credenciais no topo com ícone de atenção.
 - [ ] Ocultar divulgação do intervalo interno em todos os idiomas.
 - [ ] Verificar os ajustes com cadastro e remoção reais.
+- [x] Relógio compacto UTC/Local na sala e verificação em computador/celular.
+- [x] Roleta azul/preta/laranja com nicknames brancos e contorno preto.
+- [x] Pulsos suaves em Como funciona, Girar roleta, relógio e inscrições abertas.

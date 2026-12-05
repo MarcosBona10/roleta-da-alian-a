@@ -73,6 +73,7 @@ export function Wheel({ names, ranks, spin, sound, onDone }: { names: string[]; 
         <defs>
           <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--primary)" /><stop offset="1" stopColor="var(--primary-deep)" /></linearGradient>
           <linearGradient id="gOr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--accent)" /><stop offset="1" stopColor="var(--accent-hot)" /></linearGradient>
+          <linearGradient id="gBlack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--wheel-dark)" /><stop offset="1" stopColor="var(--wheel-dark-deep)" /></linearGradient>
         </defs>
         <circle r="148" fill="var(--card)" stroke="url(#gOr)" strokeWidth="4" />
         {display.length === 0 ? (
@@ -83,9 +84,9 @@ export function Wheel({ names, ranks, spin, sound, onDone }: { names: string[]; 
             const fs = n > 40 ? 7 : n > 20 ? 9 : n > 10 ? 11 : 13;
             return (
               <g key={`${name}-${i}`}>
-                <path d={slicePath(i, n, R)} fill={i % 2 === 0 ? "url(#gBlue)" : "url(#gOr)"} stroke="var(--background)" strokeWidth="1.5" />
+                <path d={slicePath(i, n, R)} fill={i % 3 === 0 ? "url(#gBlue)" : i % 3 === 1 ? "url(#gBlack)" : "url(#gOr)"} stroke="var(--background)" strokeWidth="1.5" />
                 <g transform={`rotate(${mid - 90})`}>
-                  <text x={R - 10} textAnchor="end" dy="-1" fontSize={fs} fontWeight="700" fill="var(--wheel-label)" stroke="var(--wheel-label-outline)" strokeWidth="0.7" paintOrder="stroke fill" strokeLinejoin="round" fontFamily="var(--font-sans)">
+                  <text x={R - 10} textAnchor="end" dy="-1" fontSize={fs} fontWeight="700" fill="var(--wheel-label)" stroke="var(--wheel-label-outline)" strokeWidth="1" paintOrder="stroke fill" strokeLinejoin="round" fontFamily="var(--font-sans)">
                     {name.length > 14 ? name.slice(0, 13) + "…" : name}
                   </text>
                 </g>
