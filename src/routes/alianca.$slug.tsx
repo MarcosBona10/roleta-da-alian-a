@@ -79,7 +79,7 @@ function RoomGate() {
     sessionStorage.removeItem(`sala:${slug}`); sessionStorage.removeItem(`admin:${slug}`); setValidatedPin(null);
   }} />;
   return <div className="flex min-h-screen flex-col"><Header /><main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center px-4 py-8">
-    <Mascot state="idle" src={crest} /><h1 className="mt-4 break-words text-center font-display text-xl font-bold">{nome}</h1>
+    <Mascot state="idle" src={crest} expandable /><h1 className="mt-4 break-words text-center font-display text-xl font-bold">{nome}</h1>
     {checking ? <p className="mt-6 text-muted-foreground">{t("Validando acesso…")}</p> : <form onSubmit={unlock} className="mt-6 w-full space-y-4">
       <label htmlFor="room-pin" className="flex items-center gap-2 font-semibold"><Lock className="size-4" /> {t("Senha da Sala")}</label>
       <Input id="room-pin" type="password" required maxLength={32} autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} placeholder={t("6 caracteres")} className="h-12" />
@@ -283,12 +283,12 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
           <section className="border-gradient relative rounded-2xl p-4 sm:p-6">
             <div className="flex items-end justify-center gap-2">
-              <div className="hidden shrink-0 sm:block"><Mascot state={mascot} src={brasao} /></div>
+              <div className="hidden shrink-0 sm:block"><Mascot state={mascot} src={brasao} expandable /></div>
               <div className="w-full max-w-[420px]">
                 <Wheel names={participantes.map((p) => p.nickname)} ranks={participantes.map((p) => p.patente)} spin={spin} sound={sound} onDone={onDone} />
               </div>
             </div>
-            <div className="mt-2 flex justify-center sm:hidden"><Mascot state={mascot} src={brasao} /></div>
+            <div className="mt-2 flex justify-center sm:hidden"><Mascot state={mascot} src={brasao} expandable /></div>
             {adminPin && (
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                 <Button variant="hero" size="xl" className={!spinning && participantes.length >= 2 ? "neon-pulse" : ""} disabled={spinning || participantes.length < 2} onClick={() => adminCall("admin_girar")}>

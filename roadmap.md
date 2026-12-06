@@ -5,7 +5,7 @@
 - [x] Ampliar animações fluidas e interações do Urek.
 - [x] Listar e contar salas disponíveis, exigindo PIN para acessar dados da sala.
 - [x] Apagar sala somente após validação de PIN dentro dela.
-- [ ] Substituir o bloqueio permanente de vencedores por um intervalo de 5 minutos e testar a regra.
+- [x] Substituir o bloqueio permanente de vencedores por um intervalo de 5 minutos e testar a regra.
 - [ ] Testar acesso, exclusão e telas no computador e celular.
 - [x] Manter créditos do desenvolvedor somente no rodapé.
 - [x] Criar trilha lofi original em loop com atmosfera de guerra suave e controle de música.
@@ -19,12 +19,13 @@
 - [x] Janela “Como funciona” na sala com passo a passo e permissões.
 - [ ] Estruturar README para o GitHub.
 
-- [ ] Patentes R1–R5 no cadastro, lista, roleta, vencedor e histórico.
-- [ ] Bloqueio por uma hora após remoção, com reinserção administrativa permitida.
+- [x] Patentes R1–R5 no cadastro, lista, roleta, vencedor e histórico.
+- [x] Bloqueio por uma hora após remoção, com reinserção administrativa permitida.
 - [x] Aviso de credenciais no topo com ícone de atenção.
-- [ ] Ocultar divulgação do intervalo interno em todos os idiomas.
-- [ ] Verificar os ajustes com cadastro e remoção reais.
+- [x] Ocultar divulgação do intervalo interno em todos os idiomas.
+- [x] Verificar os ajustes com cadastro e remoção reais.
 - [x] Relógio compacto UTC/Local na sala e verificação em computador/celular.
 - [x] Roleta azul/preta/laranja com nicknames brancos e contorno preto.
 - [x] Pulsos suaves em Como funciona, Girar roleta, relógio e inscrições abertas.
 - [ ] Visor digital ampliado Servidor (UTC−2)/Seu horário ao lado do título da sala, com teste em computador/celular.
+- [x] Brasão da sala ampliável ao clicar, fechando ao clicar fora ou com Esc.

@@ -41,3 +41,4 @@ use the editor.
 - Room-scoped nickname removal timeouts are checked under the alliance row lock in insert RPCs; PIN-verified manual insertion clears them atomically to prevent concurrent rejoin bypasses.
 - Store the winner rank in history at draw time and carry slice ranks in the spin snapshot so labels survive participant changes.
 - Room clocks initialize after hydration and use the pure room-clock formatter for one shared instant in a fixed server offset and the browser time zone; neon pulses use semantic CSS tokens and honor reduced motion.
+- The room crest opens in a full-size lightbox dialog on click (outside click and Esc close it); uploaded crests are resized to a 720px max edge so the expanded view stays legible.
