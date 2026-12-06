@@ -7,6 +7,10 @@ export const languages = [
 ] as const;
 export type Locale = typeof languages[number]['code'];
 const rows = `
+Status da sala|Room status|Estado de la sala|Statut de la salle|Raumstatus|Статус комнаты|房间状态|ルームの状況|방 상태
+vagas preenchidas|slots filled|plazas ocupadas|places occupées|Plätze belegt|мест занято|已占名额|埋まった枠|채워진 자리
+Pronta para girar|Ready to spin|Lista para girar|Prête à tourner|Bereit zum Drehen|Готово к вращению|可以转动|回転準備完了|돌릴 준비 완료
+Aguardando mínimo de 2 inscritos|Waiting for at least 2 entries|Esperando al menos 2 inscritos|En attente d’au moins 2 inscrits|Warte auf mindestens 2 Anmeldungen|Нужно минимум 2 участника|至少需要2人报名|最低2人の参加を待っています|최소 2명 등록 대기 중
 Servidor|Server|Servidor|Serveur|Server|Сервер|服务器|サーバー|서버
 Seu horário|Your time|Tu hora|Votre heure|Deine Uhrzeit|Ваше время|您的时间|現在地の時刻|내 시간
 Local|Local|Local|Local|Lokal|Местное|本地|現地|현지

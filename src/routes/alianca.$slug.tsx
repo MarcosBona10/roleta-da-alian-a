@@ -1,6 +1,7 @@
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { HelpDialog } from "@/components/roleta/HelpDialog";
 import { RoomClock } from "@/components/roleta/RoomClock";
+import { StatusPanel } from "@/components/roleta/StatusPanel";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleHelp, Copy, History, ImagePlus, KeyRound, Lock, LockOpen, LogOut, Plus, RotateCcw, RotateCw, Shield, ShieldOff, Star, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
@@ -326,7 +327,7 @@ function Sala({ pin, onExit }: { pin: string; onExit: () => void }) {
                 <Button type="submit" variant="hero" className="h-12" disabled={(!adminPin && !abertas) || participantes.length >= MAX_PARTICIPANTES}>{adminPin ? <Plus /> : t("Participar")}</Button>
               </div>
             </form>
-
+            <StatusPanel ranks={participantes.map((p) => p.patente)} max={MAX_PARTICIPANTES} open={abertas} />
           </aside>
         </div>
 
