@@ -8,6 +8,21 @@
 
 ---
 
+📜 Licença e Termos de Uso Comunitário
+Este projeto é disponibilizado sob a licença Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional (CC BY-NC-SA 4.0) e princípios de código aberto:
+
+Uso 100% Gratuito: O software é livre para uso por qualquer jogador, clã ou aliança.
+Proibição Estrita de Comercialização: É terminantemente proibido vender, alugar, cobrar por acesso, empacotar como serviço pago ou monetizar de qualquer forma este aplicativo ou suas modificações.
+Manutenção Obrigatória dos Créditos: Qualquer cópia, fork, derivação ou melhoria deve obrigatoriamente manter intacta a menção aos autores originais no rodapé e nesta documentação.
+Compartilhamento pelas Mesmas Regras: Se você alterar, aprimorar ou construir sobre este trabalho, deve distribuir suas contribuições sob a mesma licença.
+⚠️ Aviso Legal e Direitos de Terceiros
+Projeto de Fã: Este é um software independente desenvolvido por jogadores para jogadores. Não possui qualquer vínculo oficial, patrocínio, afiliação ou endosso de Last War: Survival Game, de sua desenvolvedora FirstFun, ou de suas afiliadas.
+Trilha Sonora: A faixa musical utilizada no projeto possui composição e gravação protegidas por direitos autorais pertencentes aos seus respectivos autores e gravadoras (Mercury Records / Universal Music Group), utilizada em caráter ilustrativo, pessoal e estritamente não-comercial pela comunidade.
+🎖️ Créditos Oficiais
+Idealização e Desenvolvimento: UREK BR (Servidor 2099) • Aliança AmGD
+Ano: © 2026
+Dedicatória: A todos os companheiros de aliança (AmGD) e à comunidade global de Last War.
+
 ## 🛡️ Sobre o Projeto
 
 Este aplicativo foi idealizado e construído sob medida para a comunidade do jogo **Last War: Survival**. Ele resolve o desafio diário de líderes e oficiais de aliança realizarem o sorteio de condutores de caminhão, vagas e eventos de forma rápida, justa, pública e blindada contra fraudes ou manipulações.
